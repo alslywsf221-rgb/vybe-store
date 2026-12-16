@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vybe.e × weblove — 3D Silver Chains &amp; Pendants Storefront</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Google Fonts: Syne, Space Grotesk, Cairo & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-red: #c81928;
+            --accent-cyan: #5ce1e6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f4;
+            color: #111113;
+            font-family: 'Space Grotesk', 'Cairo', 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html[dir="rtl"] body {
+            font-family: 'Cairo', 'Space Grotesk', 'Inter', sans-serif;
+        }
+
+        .font-display {
+            font-family: 'Syne', 'Cairo', 'Space Grotesk', sans-serif;
+        }
+
+        html[dir="rtl"] .font-display {
+            font-family: 'Cairo', 'Syne', sans-serif;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', 'Space Grotesk', monospace;
+            letter-spacing: 0.08em;
+        }
+
+        /* Fixed Full-Screen Three.js Canvas */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Subtle Film Grain Overlay */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Cursor Follower Dot */
+        #cursor-follower {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background-color: #e62e1b;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s ease, height 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
+            mix-blend-mode: difference;
+        }
+        #cursor-follower.hovering {
+            width: 44px;
+            height: 44px;
+            background-color: #ffffff;
+        }
+
+        /* Giant Edge-to-Edge Hero Wordmark */
+        .giant-weblove {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(3.6rem, 15.5vw, 21rem);
+            line-height: 0.82;
+            letter-spacing: -0.045em;
+            user-select: none;
+        }
+
+        /* Interactive Service Accordion Row */
+        .service-row {
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .service-row:hover, .service-row.active {
+            border-bottom-color: #e62e1b;
+            padding-inline-start: 0.75rem;
+        }
+        .service-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+            opacity: 0;
+        }
+        .service-row.active .service-details {
+            max-height: 140px;
+            opacity: 1;
+        }
+
+        /* Product 3D Tilt Card */
+        .product-card {
+            transform-style: preserve-3d;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            border-color: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.65);
+        }
+
+        /* 3D Interactive Lanyard Badge Container */
+        .badge-perspective {
+            perspective: 1400px;
+        }
+        #id-badge-card {
+            transform-style: preserve-3d;
+            transition: transform 0.12s ease-out, box-shadow 0.2s ease-out;
+            background-color: #f4f2ed;
+            background-image:
+                radial-gradient(rgba(17, 17, 19, 0.045) 1px, transparent 0),
+                radial-gradient(rgba(17, 17, 19, 0.03) 1px, transparent 0),
+                linear-gradient(145deg, #f8f6f2 0%, #eae6df 100%);
+            background-size: 16px 16px, 23px 23px, 100% 100%;
+            background-position: 0 0, 7px 11px, 0 0;
+            box-shadow:
+                0 45px 85px -15px rgba(0, 0, 0, 0.72),
+                0 18px 36px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.9),
+                inset 0 -2px 6px rgba(0, 0, 0, 0.12);
+        }
+        #id-badge-sheen {
+            background: linear-gradient(115deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.55) 48%, rgba(255,255,255,0.12) 56%, rgba(255,255,255,0) 80%);
+            mix-blend-mode: overlay;
+            pointer-events: none;
+        }
+        .foil-stamp-badge {
+            background: linear-gradient(135deg, #ffffff 0%, #a3a8b3 25%, #2b2d33 50%, #e4e7ed 75%, #8a909c 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(255, 255, 255, 0.95),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.45),
+                0 10px 24px -6px rgba(0, 0, 0, 0.35);
+        }
+        .lanyard-weave {
+            background-color: #161619;
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.06) 0px,
+                rgba(255, 255, 255, 0.06) 2px,
+                transparent 2px,
+                transparent 5px
+            ),
+            repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.04) 0px,
+                rgba(255, 255, 255, 0.04) 2px,
+                transparent 2px,
+                transparent 5px
+            );
+        }
+        .embossed-ink {
+            color: #151518;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+
+        /* Slide-Over Bag Drawer */
+        #bag-drawer {
+            transform: translateX(100%);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        html[dir="rtl"] #bag-drawer {
+            transform: translateX(-100%);
+        }
+        #bag-backdrop.open #bag-drawer {
+            transform: translateX(0);
+        }
+
+        /* Modal Transitions */
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-box {
+            transform: translateY(24px) scale(0.97);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-overlay.open .modal-box {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121214;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e62e1b;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="selection:bg-[#e62e1b] selection:text-white">
+
+    <!-- Film Grain & Custom Cursor -->
+    <div class="noise-overlay"></div>
+    <div id="cursor-follower" class="hidden md:block"></div>
+
+    <!-- Fixed 3D WebGL Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- FIXED TOP NAVIGATION BAR -->
+    <header id="top-navbar" class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-10 py-4 flex items-center justify-between transition-colors duration-500">
+        <!-- Left: Brand Emblem + VYBE.E / WEBLOVE -->
+        <a href="#hero" class="flex items-center gap-2.5 group interactive-target shrink-0">
+            <div class="w-7 h-7 rounded-[6px] bg-[#e62e1b] flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:rotate-45">
+                <svg class="w-4 h-4 text-[#111113]" viewBox="0 0 32 32" fill="currentColor">
+                    <path d="M16 0L18.6 11.4L27.3 4.7L20.6 13.4L32 16L20.6 18.6L27.3 27.3L18.6 20.6L16 32L13.4 20.6L4.7 27.3L11.4 18.6L0 16L11.4 13.4L4.7 4.7L13.4 11.4L16 0Z"/>
+                </svg>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+                <span id="nav-logo-text" class="font-bold text-base sm:text-lg tracking-tight text-[#111113] transition-colors duration-500">vybe.e</span>
+                <span class="hidden sm:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-[#e62e1b]/15 text-[#e62e1b] font-semibold">3D</span>
+            </div>
+        </a>
+
+        <!-- Center: Minimalist Numbered Navigation Links -->
+        <nav id="nav-links" class="hidden lg:flex items-center gap-7 text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#111113]/75 transition-colors duration-500">
+            <a href="#collection" class="hover:text-[#e62e1b] transition-colors interactive-target">
+                <span class="opacity-45 mr-1">01</span> <span data-i18n="navCollection">COLLECTION</span>
+            </a>
+            <a href="#about" class="hover:text-[#e62e1b] transition-colors interactive-target">
+                <span class="opacity-45 mr-1">02</span> <span data-i18n="navAbout">STUDIO</span>
+            </a>
+            <a href="#contact" class="hover:text-[#e62e1b] transition-colors interactive-target">
+                <span class="opacity-45 mr-1">03</span> <span data-i18n="navOrder">WHATSAPP</span>
+            </a>
+        </nav>
+
+        <!-- Right: Language Toggle + Bag Drawer Trigger + Replay 3D -->
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- AR / EN Switcher -->
+            <button onclick="toggleLanguage()" id="lang-toggle-btn" class="interactive-target px-3 py-2 rounded-full text-[11px] font-mono-tech font-bold uppercase tracking-wider border border-current/20 hover:border-[#e62e1b] hover:text-[#e62e1b] transition-all backdrop-blur-sm">
+                عربي
+            </button>
+
+            <!-- Replay 3D Intro -->
+            <button onclick="replayAssemblyIntro()" title="Replay 3D Cube Assembly" class="interactive-target hidden sm:flex px-3 py-2 rounded-full text-[11px] font-mono-tech uppercase tracking-wider border border-current/15 hover:border-[#e62e1b] hover:text-[#e62e1b] transition-all items-center gap-1.5 backdrop-blur-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>3D</span>
+            </button>
+
+            <!-- Shopping Bag Button -->
+            <button onclick="openBagDrawer()" id="nav-bag-btn" class="interactive-target px-4 py-2 rounded-full bg-[#111113] text-white hover:bg-[#e62e1b] text-xs font-semibold tracking-wide transition-all duration-300 flex items-center gap-2 shadow-md">
+                <span data-i18n="bagLabel">Bag</span>
+                <span id="bag-count-badge" class="px-1.5 py-0.5 rounded-full bg-[#e62e1b] text-white text-[10px] font-mono-tech font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT SCROLL CONTAINER -->
+    <main class="relative z-20">
+
+        <!-- =========================================================
+             SECTION 1: HERO (OFF-WHITE #F2F2F4)
+             ========================================================= -->
+        <section id="hero" class="relative min-h-screen w-full flex flex-col justify-between pt-28 pb-4 px-5 sm:px-10 overflow-hidden">
+
+            <div class="relative z-20 my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center pt-6 sm:pt-12">
+
+                <!-- Left Editorial Copy -->
+                <div class="md:col-span-5 lg:col-span-4 space-y-5 hero-fade-in">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/5 border border-black/10 text-[10px] font-mono-tech uppercase tracking-widest text-[#111113]/75">
+                        <span class="w-2 h-2 rounded-full bg-[#e62e1b]"></span>
+                        <span data-i18n="heroBadge">VYBE.E × WEBLOVE 3D DROP</span>
+                    </div>
+
+                    <h1 data-i18n="heroTitle" class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.05] tracking-tight text-[#111113] uppercase">
+                        SILVER CHAINS<br>
+                        YOU CAN<br>
+                        ACTUALLY FEEL.
+                    </h1>
+
+                    <p data-i18n="heroSubtitle" class="text-xs sm:text-sm text-[#111113]/70 max-w-xs leading-relaxed">
+                        Sleek snake chains, 8-point crystal &amp; gold stars, lightning bolts, balaclava masks, and spider pendants starting from 90 L.E.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a href="#collection" class="interactive-target px-5 py-2.5 rounded-full bg-[#111113] text-white hover:bg-[#e62e1b] text-xs font-semibold tracking-wide transition-all flex items-center gap-2.5 shadow-sm">
+                            <span data-i18n="shopDropBtn">Shop the drop</span>
+                            <span class="w-2 h-2 rounded-full bg-[#e62e1b]"></span>
+                        </a>
+                        <a href="#contact" class="interactive-target px-5 py-2.5 rounded-full bg-white/85 hover:bg-white text-[#111113] border border-black/10 text-xs font-semibold tracking-wide transition-all">
+                            <span data-i18n="whatsappBtn">Order on WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Center Spacer for 3D Chrome Star, Cube Sphere & Chain -->
+                <div class="hidden md:block md:col-span-4 lg:col-span-5 h-64"></div>
+
+                <!-- Right Metric Block -->
+                <div class="md:col-span-3 flex flex-col md:items-end text-start md:text-end hero-fade-in">
+                    <div class="inline-flex items-baseline gap-2">
+                        <span class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tighter text-[#111113]">90</span>
+                        <span class="font-mono-tech text-sm sm:text-base font-bold text-[#e62e1b]">L.E+</span>
+                    </div>
+                    <span data-i18n="heroRightSub" class="font-mono-tech text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#111113]/60 mt-1">
+                        SNAKE CHAINS &amp; PENDANTS
+                    </span>
+                    <div class="mt-4 hidden md:flex items-center gap-2 text-[10px] font-mono-tech uppercase tracking-widest text-[#111113]/45">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#e62e1b] animate-ping"></span>
+                        <span data-i18n="cursorHint">MOVE CURSOR TO PERTURB 3D</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Edge-to-Edge Giant "WEBLOVE" Wordmark -->
+            <div class="relative z-10 w-full mt-8 sm:mt-4 flex flex-col items-center">
+                <div class="w-full flex justify-between items-center text-[10px] font-mono-tech uppercase tracking-widest text-[#111113]/50 mb-2 px-1">
+                    <span data-i18n="scrollExplore">[ SCROLL TO BROWSE CHAINS ]</span>
+                    <span class="hidden sm:inline">@VYBE.E — INSTANT WHATSAPP ORDER</span>
+                    <span>[ 7 DESIGNS ]</span>
+                </div>
+                <div class="giant-weblove text-[#111113] text-center w-full overflow-hidden">
+                    WEBLOVE
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 2: STUDIO PHILOSOPHY & CRAFTSMANSHIP (#111113 DARK)
+             ========================================================= -->
+        <section id="about" class="relative min-h-screen w-full py-24 sm:py-36 px-5 sm:px-10 text-white flex flex-col justify-between">
+
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+                <!-- Left Visual Modules -->
+                <div class="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Crimson Star Card -->
+                    <div class="interactive-target group relative aspect-square rounded-2xl bg-[#e62e1b] p-6 flex flex-col justify-between overflow-hidden shadow-2xl transform hover:-translate-y-1.5 transition-all duration-500">
+                        <div class="flex justify-between items-center text-[10px] font-mono-tech uppercase tracking-widest text-black/75 font-semibold">
+                            <span>VYBE.E ARCHIVE</span>
+                            <span>01</span>
+                        </div>
+                        <div class="my-auto flex items-center justify-center">
+                            <svg class="w-20 h-20 sm:w-24 sm:h-24 text-[#111113] transition-transform duration-700 group-hover:rotate-90 group-hover:scale-110" viewBox="0 0 64 64" fill="currentColor">
+                                <path d="M32 0L37.2 22.8L54.6 9.4L41.2 26.8L64 32L41.2 37.2L54.6 54.6L37.2 41.2L32 64L26.8 41.2L9.4 54.6L22.8 37.2L0 32L22.8 26.8L9.4 9.4L26.8 22.8L32 0Z"/>
+                            </svg>
+                        </div>
+                        <div data-i18n="cardSignature" class="text-[11px] font-mono-tech uppercase tracking-wider text-black font-bold">
+                            MIRROR SILVER FINISH
+                        </div>
+                    </div>
+
+                    <!-- Dark Metallic Modular Cube Card -->
+                    <div class="interactive-target group relative aspect-square rounded-2xl bg-[#1c1c20] border border-white/10 p-6 flex flex-col justify-between overflow-hidden shadow-2xl translate-y-6 hover:translate-y-4 transition-all duration-500">
+                        <div class="flex justify-between items-center text-[10px] font-mono-tech uppercase tracking-widest text-white/50">
+                            <span>SNAKE WEAVE</span>
+                            <span>02</span>
+                        </div>
+                        <div class="my-auto grid grid-cols-3 gap-2 p-2">
+                            <div class="aspect-square rounded-md bg-white/10 group-hover:bg-[#e62e1b] transition-colors duration-300"></div>
+                            <div class="aspect-square rounded-md bg-[#e62e1b]"></div>
+                            <div class="aspect-square rounded-md bg-white/15"></div>
+                            <div class="aspect-square rounded-md bg-white/20"></div>
+                            <div class="aspect-square rounded-md bg-white/5 group-hover:bg-white/30 transition-colors"></div>
+                            <div class="aspect-square rounded-md bg-[#e62e1b]/80"></div>
+                            <div class="aspect-square rounded-md bg-[#e62e1b]"></div>
+                            <div class="aspect-square rounded-md bg-white/10"></div>
+                            <div class="aspect-square rounded-md bg-white/25"></div>
+                        </div>
+                        <div data-i18n="cardTactile" class="text-[11px] font-mono-tech uppercase tracking-wider text-white/80">
+                            FLEXIBLE &amp; DURABLE
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Editorial Statement -->
+                <div class="lg:col-span-6 lg:ps-10 space-y-6 mt-8 lg:mt-0">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono-tech uppercase tracking-[0.2em] text-[#e62e1b]">
+                        <span data-i18n="aboutTag">STREETWEAR METALWORK</span>
+                    </div>
+                    <h2 data-i18n="aboutTitle" class="font-display text-3xl sm:text-5xl font-bold leading-[1.08] tracking-tight uppercase">
+                        SHARP PENDANTS.<br>
+                        <span class="text-white/45">LIQUID SILVER FLOW.</span>
+                    </h2>
+                    <p data-i18n="aboutDesc" class="text-sm sm:text-base text-white/65 max-w-lg leading-relaxed">
+                        Every necklace pairs a smooth silver snake chain with high-contrast pendants—from iced north stars and dual-tone emblems to lightning bolts, balaclava masks, and spider silhouettes.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Interactive Highlights Accordion -->
+            <div class="max-w-5xl mx-auto w-full mt-24 sm:mt-32">
+                <div class="flex items-center justify-between text-[11px] font-mono-tech uppercase tracking-[0.2em] text-white/45 pb-4 border-b border-white/15">
+                    <span data-i18n="specsHeader">COLLECTION HIGHLIGHTS</span>
+                    <span data-i18n="specsHint">[ CLICK OR HOVER ]</span>
+                </div>
+
+                <div id="services-accordion" class="divide-y divide-white/10">
+                    <div class="service-row active py-6 cursor-pointer interactive-target" onclick="activateService(0)" onmouseenter="activateService(0)">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-baseline gap-4 sm:gap-8">
+                                <span class="font-mono-tech text-xs sm:text-sm text-[#e62e1b] font-bold">[01]</span>
+                                <h3 data-i18n="spec1Title" class="font-display text-2xl sm:text-3xl font-bold tracking-tight uppercase">SNAKE CHAIN BASE</h3>
+                            </div>
+                            <p data-i18n="spec1Desc" class="text-xs sm:text-sm text-white/60 max-w-md">
+                                Fluid herringbone/snake chain profile starting at 90 L.E with a clean mirror sheen.
+                            </p>
+                        </div>
+                        <div class="service-details pt-3 sm:ps-14 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] font-mono-tech text-white/80">90 L.E Classic Chain</span>
+                            <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] font-mono-tech text-white/80">Daily Wear Comfort</span>
+                        </div>
+                    </div>
+
+                    <div class="service-row py-6 cursor-pointer interactive-target" onclick="activateService(1)" onmouseenter="activateService(1)">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-baseline gap-4 sm:gap-8">
+                                <span class="font-mono-tech text-xs sm:text-sm text-[#e62e1b] font-bold">[02]</span>
+                                <h3 data-i18n="spec2Title" class="font-display text-2xl sm:text-3xl font-bold tracking-tight uppercase">STAR &amp; CRYSTAL SERIES</h3>
+                            </div>
+                            <p data-i18n="spec2Desc" class="text-xs sm:text-sm text-white/60 max-w-md">
+                                Faceted 8-point stars, crystal-accented silver stars (200 L.E), textured north stars (130 L.E), and gold-core stars (250 L.E).
+                            </p>
+                        </div>
+                        <div class="service-details pt-3 sm:ps-14 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] font-mono-tech text-white/80">130 L.E / 200 L.E / 250 L.E</span>
+                            <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] font-mono-tech text-white/80">High-Shine Reflections</span>
+                        </div>
+                    </div>
+
+                    <div class="service-row py-6 cursor-pointer interactive-target" onclick="activateService(2)" onmouseenter="activateService(2)">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-baseline gap-4 sm:gap-8">
+                                <span class="font-mono-tech text-xs sm:text-sm text-[#e62e1b] font-bold">[03]</span>
+                                <h3 data-i18n="spec3Title" class="font-display text-2xl sm:text-3xl font-bold tracking-tight uppercase">STREET ICON PENDANTS</h3>
+                            </div>
+                            <p data-i18n="spec3Desc" class="text-xs sm:text-sm text-white/60 max-w-md">
+                                Lightning bolt, balaclava mask, and spider emblem pendants at 120 L.E each.
+                            </p>
+                        </div>
+                        <div class="service-details pt-3 sm:ps-14 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] font-mono-tech text-white/80">120 L.E Each</span>
+                            <span class="px-3 py-1 rounded-full bg-white/5 text-[11px] font-mono-tech text-white/80">Bold Silhouette</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 3: INTERACTIVE PRODUCTS SHOWCASE (CRIMSON #9E1B0E)
+             ========================================================= -->
+        <section id="collection" class="relative min-h-screen w-full py-24 sm:py-32 px-5 sm:px-10 text-white">
+            <div class="max-w-7xl mx-auto w-full">
+
+                <!-- Section Header & Filter Bar -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+                    <div>
+                        <span data-i18n="colTag" class="font-mono-tech text-xs uppercase tracking-[0.25em] text-white/75 block mb-2">[ @VYBE.E OFFICIAL CATALOG ]</span>
+                        <h2 data-i18n="colTitle" class="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight uppercase">
+                            CHAINS &amp; PENDANTS
+                        </h2>
+                    </div>
+
+                    <!-- Category Filter Pills -->
+                    <div class="flex flex-wrap items-center gap-2" id="category-filters">
+                        <button onclick="filterProducts('all', this)" class="filter-btn active px-4 py-2 rounded-full bg-white text-[#111113] text-xs font-mono-tech font-bold uppercase tracking-wider transition interactive-target" data-i18n="filterAll">All (7)</button>
+                        <button onclick="filterProducts('stars', this)" class="filter-btn px-4 py-2 rounded-full bg-black/25 hover:bg-black/40 text-white border border-white/15 text-xs font-mono-tech uppercase tracking-wider transition interactive-target" data-i18n="filterStars">Stars (3)</button>
+                        <button onclick="filterProducts('icons', this)" class="filter-btn px-4 py-2 rounded-full bg-black/25 hover:bg-black/40 text-white border border-white/15 text-xs font-mono-tech uppercase tracking-wider transition interactive-target" data-i18n="filterIcons">Icons (3)</button>
+                        <button onclick="filterProducts('chains', this)" class="filter-btn px-4 py-2 rounded-full bg-black/25 hover:bg-black/40 text-white border border-white/15 text-xs font-mono-tech uppercase tracking-wider transition interactive-target" data-i18n="filterChains">Chains (1)</button>
+                    </div>
+                </div>
+
+                <!-- Products Grid (Populated Dynamically from Catalog) -->
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECTION 4: WHATSAPP ORDERING + 3D LANYARD ID BADGE (#B81424)
+             ========================================================= -->
+        <section id="contact" class="relative min-h-screen w-full py-24 sm:py-32 px-5 sm:px-10 text-white flex flex-col justify-between overflow-hidden">
+
+            <div class="max-w-7xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+                <!-- Left WhatsApp Order Box & CTA -->
+                <div class="lg:col-span-7 space-y-7">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/25 backdrop-blur-md border border-white/15 text-[11px] font-mono-tech uppercase tracking-[0.2em]">
+                        <span class="w-2 h-2 rounded-full bg-[#5ce1e6]"></span>
+                        <span data-i18n="waTag">DIRECT WHATSAPP CHECKOUT</span>
+                    </div>
+
+                    <h2 data-i18n="waHeadline" class="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold leading-[0.98] tracking-tight uppercase">
+                        ORDER DIRECT<br>
+                        ON WHATSAPP<br>
+                        IN ONE TAP.
+                    </h2>
+
+                    <!-- Customizable Store WhatsApp Number Input -->
+                    <div class="p-5 rounded-2xl bg-black/30 backdrop-blur-md border border-white/15 max-w-xl space-y-3">
+                        <label for="whatsapp-number-input" data-i18n="waNumberLabel" class="block text-[11px] font-mono-tech uppercase tracking-wider text-white/75">
+                            Store WhatsApp Number (Include Country Code, e.g. +201132197443)
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="whatsapp-number-input" type="tel" value="+201132197443" dir="ltr"
+                                class="flex-1 px-4 py-3 rounded-xl bg-black/40 border border-white/20 text-sm font-mono-tech text-white placeholder-white/40 focus:outline-none focus:border-[#5ce1e6]">
+                            <button onclick="sendDirectWhatsApp()" class="interactive-target px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-[#111113] font-bold text-xs font-mono-tech uppercase tracking-wider transition flex items-center justify-center gap-2 shrink-0 shadow-lg">
+                                <span data-i18n="openWaBtn">Open WhatsApp</span>
+                                <span>↗</span>
+                            </button>
+                        </div>
+                        <p data-i18n="waHelper" class="text-[11px] text-white/65">
+                            Add items to your Bag or click "WhatsApp" on any necklace to send your order directly to +201132197443 with your selected items and total in L.E.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button onclick="openBagDrawer()" class="interactive-target px-7 py-4 rounded-full bg-[#111113] hover:bg-white text-white hover:text-[#111113] text-sm font-semibold tracking-wide transition-all duration-300 flex items-center gap-3 shadow-2xl">
+                            <span data-i18n="reviewBagBtn">Review Bag &amp; Checkout</span>
+                            <span id="cta-bag-count" class="px-2 py-0.5 rounded-full bg-[#5ce1e6] text-[#111113] text-xs font-mono-tech font-bold">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Interactive 3D-Tilting Studio Lanyard ID Badge -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center badge-perspective">
+                    <div class="flex flex-col items-center relative z-20 -mb-2.5">
+                        <div class="w-7 h-16 lanyard-weave border-x border-white/15 rounded-t-sm shadow-2xl"></div>
+                        <div class="w-8 h-2.5 rounded-sm bg-gradient-to-r from-zinc-500 via-zinc-100 to-zinc-500 shadow-md border-y border-black/30"></div>
+                        <div class="w-3.5 h-3.5 rounded-full border-[2.5px] border-zinc-200 shadow-inner -mt-0.5 bg-transparent"></div>
+                        <div class="w-4 h-5 rounded-b-full border-[2.5px] border-zinc-300 bg-gradient-to-b from-zinc-200 to-zinc-500 shadow-lg -mt-1 flex items-center justify-center">
+                            <div class="w-1.5 h-2 rounded-full bg-black/75"></div>
+                        </div>
+                    </div>
+
+                    <div id="id-badge-card" class="interactive-target relative w-72 sm:w-80 rounded-[26px] border border-white/70 p-5 select-none cursor-pointer overflow-hidden text-[#141417]" onclick="openBagDrawer()">
+                        <div id="id-badge-sheen" class="absolute inset-0 z-30 opacity-0 transition-opacity duration-300"></div>
+
+                        <div class="w-16 h-3 rounded-full bg-[#1a1a1e] border border-zinc-400/80 shadow-inner mx-auto mb-4 flex items-center justify-center">
+                            <div class="w-12 h-1 rounded-full bg-black/80"></div>
+                        </div>
+
+                        <div class="w-full aspect-square rounded-2xl bg-[#b81424] p-3 flex items-center justify-center relative overflow-hidden shadow-[inset_0_3px_12px_rgba(0,0,0,0.45)] border border-black/15">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-white/25"></div>
+                            <div class="foil-stamp-badge w-40 h-40 sm:w-44 sm:h-44 rounded-2xl flex items-center justify-center relative border border-white/70">
+                                <svg class="w-24 h-24 sm:w-28 sm:h-28 text-[#141417] drop-shadow-[0_1px_1px_rgba(255,255,255,0.7)]" viewBox="0 0 64 64" fill="currentColor">
+                                    <path d="M32 0L37.2 22.8L54.6 9.4L41.2 26.8L64 32L41.2 37.2L54.6 54.6L37.2 41.2L32 64L26.8 41.2L9.4 54.6L22.8 37.2L0 32L22.8 26.8L9.4 9.4L26.8 22.8L32 0Z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 px-1 flex items-end justify-between">
+                            <div>
+                                <div class="font-display text-3xl font-extrabold tracking-tight embossed-ink leading-none">
+                                    vybe.e
+                                </div>
+                                <div class="font-mono-tech text-xs text-black/60 font-medium mt-1.5">
+                                    Silver Chain Studio
+                                </div>
+                            </div>
+                            <div class="text-right font-mono-tech text-[10px] text-black/50 uppercase leading-tight">
+                                DROP PASS<br>
+                                <span class="text-[#b81424] font-bold">#VYBE-3D</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-black/10 flex items-center justify-between text-[9px] font-mono-tech text-black/55 tracking-widest">
+                            <div class="flex items-center gap-[2px] h-3.5 opacity-75" aria-hidden="true">
+                                <span class="w-[2px] h-full bg-black"></span>
+                                <span class="w-[1px] h-full bg-black"></span>
+                                <span class="w-[3px] h-full bg-black"></span>
+                                <span class="w-[1px] h-full bg-black"></span>
+                                <span class="w-[2px] h-full bg-black"></span>
+                                <span class="w-[1px] h-full bg-black"></span>
+                                <span class="w-[3px] h-full bg-black"></span>
+                            </div>
+                            <span class="font-semibold">@VYBE.E × WEBLOVE</span>
+                        </div>
+                    </div>
+                    <span data-i18n="badgeHint" class="mt-4 text-[10px] font-mono-tech uppercase tracking-[0.2em] text-white/75">
+                        [ HOVER &amp; TILT PASS — CLICK FOR BAG ]
+                    </span>
+                </div>
+            </div>
+
+            <!-- Footer Bar -->
+            <footer class="max-w-7xl mx-auto w-full pt-12 mt-12 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono-tech uppercase tracking-widest text-white/65">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                    <span>VYBE.E × WEBLOVE 3D © 2026</span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <a href="#hero" class="hover:text-white transition-colors interactive-target">TOP ↑</a>
+                    <a href="#collection" class="hover:text-white transition-colors interactive-target">CATALOG</a>
+                    <a href="#contact" class="hover:text-white transition-colors interactive-target">WHATSAPP</a>
+                </div>
+            </footer>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         SHOPPING BAG SLIDE-OVER DRAWER
+         ========================================================= -->
+    <div id="bag-backdrop" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex justify-end" onclick="closeBagDrawer()">
+        <aside id="bag-drawer" class="w-full max-w-md h-full bg-[#151518] text-white border-s border-white/15 p-6 flex flex-col justify-between shadow-2xl" onclick="event.stopPropagation()">
+            <div>
+                <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                    <div>
+                        <h3 data-i18n="bagTitle" class="font-display text-2xl font-bold uppercase">Your Bag</h3>
+                        <p id="bag-subtitle" class="text-xs font-mono-tech text-white/55 mt-0.5">0 items selected</p>
+                    </div>
+                    <button onclick="closeBagDrawer()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm transition">✕</button>
+                </div>
+
+                <!-- Bag Items List -->
+                <div id="bag-items-container" class="mt-5 space-y-3 max-h-[52vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Bag Footer + WhatsApp Checkout Button -->
+            <div class="pt-4 border-t border-white/10 space-y-4">
+                <div class="flex items-center justify-between text-sm">
+                    <span data-i18n="totalLabel" class="font-mono-tech uppercase text-white/70">Total</span>
+                    <span id="bag-total-price" class="font-display text-2xl font-extrabold text-[#5ce1e6]">0 L.E</span>
+                </div>
+
+                <button onclick="checkoutBagOnWhatsApp()" class="w-full py-4 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-[#111113] font-bold text-xs font-mono-tech uppercase tracking-widest transition shadow-lg flex items-center justify-center gap-2">
+                    <span data-i18n="sendWaOrderBtn">Send Order on WhatsApp</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- =========================================================
+         PRODUCT INSPECTOR MODAL
+         ========================================================= -->
+    <div id="product-modal" class="modal-overlay fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="closeProductModal()">
+        <div class="modal-box w-full max-w-2xl rounded-3xl bg-[#161619] border border-white/15 text-white overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12" onclick="event.stopPropagation()">
+            <div class="md:col-span-6 bg-black flex items-center justify-center relative min-h-[280px]">
+                <img id="pm-img" src="" alt="" class="w-full h-full object-contain max-h-[420px] p-3">
+            </div>
+            <div class="md:col-span-6 p-6 sm:p-7 flex flex-col justify-between space-y-5">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span id="pm-badge" class="text-[10px] font-mono-tech uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e62e1b]/20 text-[#ff6252]">VYBE.E</span>
+                        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+                    </div>
+                    <h3 id="pm-title" class="font-display text-2xl font-extrabold uppercase mt-4"></h3>
+                    <div id="pm-price" class="font-mono-tech text-xl font-bold text-[#5ce1e6] mt-1"></div>
+                    <p id="pm-desc" class="text-xs sm:text-sm text-white/70 leading-relaxed mt-3"></p>
+                </div>
+
+                <div class="space-y-2.5">
+                    <button id="pm-add-btn" class="w-full py-3 rounded-full bg-white hover:bg-[#e62e1b] text-[#111113] hover:text-white font-bold text-xs font-mono-tech uppercase tracking-wider transition">
+                        Add to Bag
+                    </button>
+                    <button id="pm-wa-btn" class="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-[#111113] font-bold text-xs font-mono-tech uppercase tracking-wider transition">
+                        Order Direct on WhatsApp ↗
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Banner -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#111113] border border-white/20 text-white text-xs font-mono-tech uppercase tracking-wider shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+    <!-- =========================================================
+         CATALOG, BILINGUAL I18N, BAG & THREE.JS ENGINE
+         ========================================================= -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // ==========================================
+        // 1. PRODUCT CATALOG (ALL 7 DESIGNS FROM UPLOADED PHOTOS)
+        // ==========================================
+        // Tip for GitHub Pages: Upload the 7 image files alongside index.html in the root of your repo,
+        // or replace any image URL below with your own hosted image link. If an image file isn't uploaded yet,
+        // a clean studio fallback SVG automatically renders so no broken image icon appears.
+        function createFallbackArtworkDataUri(label, price, accent = '#e2e8f0') {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#141418"/>
+                        <stop offset="100%" stop-color="#070709"/>
+                    </linearGradient>
+                    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="50%" stop-color="${accent}"/>
+                        <stop offset="100%" stop-color="#64748b"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="800" fill="url(#bg)"/>
+                <path d="M 140 0 Q 300 440 460 0" fill="none" stroke="url(#metal)" stroke-width="10" stroke-linecap="round"/>
+                <polygon points="300,260 326,356 420,382 326,408 300,504 274,408 180,382 274,356" fill="url(#metal)"/>
+                <text x="300" y="615" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="700">${label}</text>
+                <text x="300" y="660" text-anchor="middle" fill="#5ce1e6" font-family="monospace" font-size="26" font-weight="700">${price} L.E</text>
+            </svg>`;
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
+
+        function handleProductImageError(imgEl, label, price, accent) {
+            if (imgEl.dataset.fallbackApplied) return;
+            imgEl.dataset.fallbackApplied = '1';
+            imgEl.src = createFallbackArtworkDataUri(label, price, accent);
+        }
+
+        const PRODUCTS = [
+            {
+                id: 'snake-classic-90',
+                category: 'chains',
+                price: 90,
+                image: '1000076727.webp',
+                accent: '#cbd5e1',
+                nameEn: 'Snake Chain Classic',
+                nameAr: 'سلسلة سنيك كلاسيك فضي',
+                tagEn: 'PURE CHAIN',
+                tagAr: 'سلسلة أساسية',
+                descEn: 'Sleek silver snake chain necklace with smooth interlocking links and clean studio shine.',
+                descAr: 'سلسلة سنيك فضية انسيابية بحلقات متداخلة ناعمة ولمعة استوديو مميزة.'
+            },
+            {
+                id: 'dual-tone-star-250',
+                category: 'stars',
+                price: 250,
+                image: '1000076726.webp',
+                accent: '#fbbf24',
+                nameEn: 'Dual-Tone Star Pendant',
+                nameAr: 'قلادة نجمة ثنائية اللون (ذهبي وفضي)',
+                tagEn: 'STAR SERIES',
+                tagAr: 'سلسلة النجوم',
+                descEn: '8-pointed star pendant featuring a warm gold center and crystal-set silver points on a silver snake chain.',
+                descAr: 'قلادة نجمة ثمانية بقلب ذهبي وأطراف فضية مرصعة بالكريستال مع سلسلة سنيك.'
+            },
+            {
+                id: 'lightning-bolt-120',
+                category: 'icons',
+                price: 120,
+                image: '1000076728.webp',
+                accent: '#e2e8f0',
+                nameEn: 'Lightning Bolt Pendant',
+                nameAr: 'قلادة صاعقة البرق الفضية',
+                tagEn: 'STREET ICON',
+                tagAr: 'ستايل الشارع',
+                descEn: 'High-polish silver lightning bolt pendant suspended on a sleek silver snake chain.',
+                descAr: 'قلادة صاعقة برق فضية مصقولة بلمعة عالية معلقة على سلسلة سنيك فضية.'
+            },
+            {
+                id: 'textured-north-star-130',
+                category: 'stars',
+                price: 130,
+                image: '1000076729.webp',
+                accent: '#f1f5f9',
+                nameEn: 'Textured North Star Pendant',
+                nameAr: 'قلادة نجمة الشمال المحببة',
+                tagEn: 'STAR SERIES',
+                tagAr: 'سلسلة النجوم',
+                descEn: 'Faceted 8-pointed silver north star pendant with textured finish on a snake chain.',
+                descAr: 'قلادة نجمة الشمال الثمانية بملمس محبب عاكس للضوء على سلسلة سنيك.'
+            },
+            {
+                id: 'balaclava-mask-120',
+                category: 'icons',
+                price: 120,
+                image: '1000076730.webp',
+                accent: '#cbd5e1',
+                nameEn: 'Balaclava Mask Pendant',
+                nameAr: 'قلادة قناع بالاكلافا الفضية',
+                tagEn: 'STREET ICON',
+                tagAr: 'ستايل الشارع',
+                descEn: 'Polished silver balaclava mask pendant with cut-out eye and mouth details on a snake chain.',
+                descAr: 'قلادة قناع بالاكلافا فضية مصقولة بتفاصيل مميزة على سلسلة سنيك.'
+            },
+            {
+                id: 'spider-emblem-120',
+                category: 'icons',
+                price: 120,
+                image: '1000076731.webp',
+                accent: '#94a3b8',
+                nameEn: 'Spider Emblem Pendant',
+                nameAr: 'قلادة شعار العنكبوت الفضية',
+                tagEn: 'STREET ICON',
+                tagAr: 'ستايل الشارع',
+                descEn: 'Sharp silver spider emblem pendant crafted for bold streetwear layering on a snake chain.',
+                descAr: 'قلادة شعار عنكبوت فضية حادة بتصميم جريء على سلسلة سنيك.'
+            },
+            {
+                id: 'crystal-star-variant-200',
+                category: 'stars',
+                price: 200,
+                image: '1000076732.webp',
+                accent: '#e0f2fe',
+                nameEn: 'Crystal Star Pendant',
+                nameAr: 'قلادة نجمة الكريستال الفضية',
+                tagEn: 'CRYSTAL STAR',
+                tagAr: 'نجمة كريستال',
+                descEn: 'Crystal-embellished 8-pointed silver star pendant paired with a silver snake chain.',
+                descAr: 'قلادة نجمة فضية ثمانية مرصعة بالكريستال مع سلسلة سنيك فضية.'
+            }
+        ];
+
+        // ==========================================
+        // 2. BILINGUAL SUPPORT (EN / AR)
+        // ==========================================
+        let currentLang = 'en';
+
+        const I18N = {
+            en: {
+                navCollection: 'COLLECTION',
+                navAbout: 'STUDIO',
+                navOrder: 'WHATSAPP',
+                bagLabel: 'Bag',
+                heroBadge: 'VYBE.E × WEBLOVE 3D DROP',
+                heroTitle: 'SILVER CHAINS<br>YOU CAN<br>ACTUALLY FEEL.',
+                heroSubtitle: 'Sleek snake chains, 8-point crystal & gold stars, lightning bolts, balaclava masks, and spider pendants starting from 90 L.E.',
+                shopDropBtn: 'Shop the drop',
+                whatsappBtn: 'Order on WhatsApp',
+                heroRightSub: 'SNAKE CHAINS & PENDANTS',
+                cursorHint: 'MOVE CURSOR TO PERTURB 3D',
+                scrollExplore: '[ SCROLL TO BROWSE CHAINS ]',
+                cardSignature: 'MIRROR SILVER FINISH',
+                cardTactile: 'FLEXIBLE & DURABLE',
+                aboutTag: 'STREETWEAR METALWORK',
+                aboutTitle: 'SHARP PENDANTS.<br><span class="text-white/45">LIQUID SILVER FLOW.</span>',
+                aboutDesc: 'Every necklace pairs a smooth silver snake chain with high-contrast pendants—from iced north stars and dual-tone emblems to lightning bolts, balaclava masks, and spider silhouettes.',
+                specsHeader: 'COLLECTION HIGHLIGHTS',
+                specsHint: '[ CLICK OR HOVER ]',
+                spec1Title: 'SNAKE CHAIN BASE',
+                spec1Desc: 'Fluid snake chain profile starting at 90 L.E with a clean mirror sheen.',
+                spec2Title: 'STAR & CRYSTAL SERIES',
+                spec2Desc: 'Faceted 8-point stars, crystal-accented silver stars (200 L.E), textured north stars (130 L.E), and gold-core stars (250 L.E).',
+                spec3Title: 'STREET ICON PENDANTS',
+                spec3Desc: 'Lightning bolt, balaclava mask, and spider emblem pendants at 120 L.E each.',
+                colTag: '[ @VYBE.E OFFICIAL CATALOG ]',
+                colTitle: 'CHAINS & PENDANTS',
+                filterAll: 'All (7)',
+                filterStars: 'Stars (3)',
+                filterIcons: 'Icons (3)',
+                filterChains: 'Chains (1)',
+                addToBag: 'Add to Bag',
+                orderNow: 'WhatsApp ↗',
+                inspectBtn: 'Inspect',
+                waTag: 'DIRECT WHATSAPP CHECKOUT',
+                waHeadline: 'ORDER DIRECT<br>ON WHATSAPP<br>IN ONE TAP.',
+                waNumberLabel: 'Store WhatsApp Number (Include Country Code, e.g. +201132197443)',
+                openWaBtn: 'Open WhatsApp',
+                waHelper: 'Add items to your Bag or click "WhatsApp" on any necklace to send your order directly to +201132197443 with your selected items and total in L.E.',
+                reviewBagBtn: 'Review Bag & Checkout',
+                badgeHint: '[ HOVER & TILT PASS — CLICK FOR BAG ]',
+                bagTitle: 'Your Bag',
+                totalLabel: 'Total',
+                sendWaOrderBtn: 'Send Order on WhatsApp',
+                emptyBag: 'Your bag is empty. Add any necklace or pendant to build your WhatsApp order.',
+                addedToast: 'Added to bag!'
+            },
+            ar: {
+                navCollection: 'المنتجات',
+                navAbout: 'الاستوديو',
+                navOrder: 'واتساب',
+                bagLabel: 'السلة',
+                heroBadge: 'إصدار VYBE.E × WEBLOVE ثلاثي الأبعاد',
+                heroTitle: 'سلاسل فضية<br>بتفاصيل 3D<br>تخطف العين.',
+                heroSubtitle: 'سلاسل سنيك ناعمة، نجوم كريستال وذهبي ثمانية، صاعقة برق، قناع بالاكلافا، وعنكبوت تبدأ من 90 جنيه.',
+                shopDropBtn: 'تصفح المنتجات',
+                whatsappBtn: 'اطلب عبر واتساب',
+                heroRightSub: 'سلاسل سنيك وبندليات',
+                cursorHint: 'حرك الماوس للتفاعل مع الـ 3D',
+                scrollExplore: '[ انزل لتصفح المنتجات ]',
+                cardSignature: 'لمعة فضية عالية',
+                cardTactile: 'مرونة ومتانة يومية',
+                aboutTag: 'إكسسوارات ستريت وير',
+                aboutTitle: 'بندليات حادة.<br><span class="text-white/45">انسيابية فضة لامعة.</span>',
+                aboutDesc: 'كل قطعة تجمع بين سلسلة السنيك الفضية وبندليات مميزة مثل نجمة الشمال، النجمة الكريستال، الصاعقة، البالاكلافا، والعنكبوت.',
+                specsHeader: 'مميزات التشكيلة',
+                specsHint: '[ اضغط أو مرر الماوس ]',
+                spec1Title: 'سلسلة السنيك الأساسية',
+                spec1Desc: 'سلسلة سنيك فضية انسيابية بسعر يبدأ من 90 جنيه بلمعة واضحة.',
+                spec2Title: 'مجموعة النجوم والكريستال',
+                spec2Desc: 'نجمة محببة (130 جنيه)، نجمة كريستال (200 جنيه)، ونجمة ثنائية اللون ذهبي وفضي (250 جنيه).',
+                spec3Title: 'بندليات ستريت أيكون',
+                spec3Desc: 'صاعقة البرق، قناع بالاكلافا، وشعار العنكبوت بسعر 120 جنيه للقطعة.',
+                colTag: '[ كتالوج @VYBE.E الرسمي ]',
+                colTitle: 'السلاسل والبندليات',
+                filterAll: 'الكل (7)',
+                filterStars: 'النجوم (3)',
+                filterIcons: 'الأيقونات (3)',
+                filterChains: 'السلاسل (1)',
+                addToBag: 'أضف للسلة',
+                orderNow: 'واتساب ↗',
+                inspectBtn: 'معاينة',
+                waTag: 'طلب مباشر عبر واتساب',
+                waHeadline: 'اطلب قطعتك<br>عبر واتساب<br>بضغطة واحدة.',
+                waNumberLabel: 'رقم واتساب المتجر (بكود الدولة مثل +201132197443)',
+                openWaBtn: 'فتح واتساب',
+                waHelper: 'أضف المنتجات للسلة أو اضغط "واتساب" على أي منتج ليتم إرسال الطلب مباشرة إلى +201132197443 بالأسماء والإجمالي بالجنيه (L.E).',
+                reviewBagBtn: 'مراجعة السلة والطلب',
+                badgeHint: '[ حرّك الكارت بزاوية — اضغط لفتح السلة ]',
+                bagTitle: 'سلة الطلبات',
+                totalLabel: 'الإجمالي',
+                sendWaOrderBtn: 'إرسال الطلب على واتساب',
+                emptyBag: 'السلة فارغة حالياً. أضف أي سلسلة أو بندلية لتجهيز طلبك على واتساب.',
+                addedToast: 'تمت الإضافة إلى السلة!'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-toggle-btn').textContent = currentLang === 'en' ? 'عربي' : 'EN';
+
+            const dict = I18N[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.innerHTML = dict[key];
+            });
+
+            renderProducts(activeCategory);
+            renderBagUI();
+        }
+
+        // ==========================================
+        // 3. PRODUCT RENDERING, FILTERING & BAG LOGIC
+        // ==========================================
+        let activeCategory = 'all';
+        let bag = []; // { id, qty }
+
+        function filterProducts(category, btnEl) {
+            activeCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-[#111113]', 'font-bold');
+                b.classList.add('bg-black/25', 'text-white', 'border', 'border-white/15');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('bg-black/25', 'text-white', 'border', 'border-white/15');
+                btnEl.classList.add('bg-white', 'text-[#111113]', 'font-bold');
+            }
+            renderProducts(category);
+        }
+
+        function renderProducts(category = 'all') {
+            const grid = document.getElementById('products-grid');
+            const dict = I18N[currentLang];
+            const filtered = category === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === category);
+
+            grid.innerHTML = filtered.map(prod => {
+                const title = currentLang === 'ar' ? prod.nameAr : prod.nameEn;
+                const tag = currentLang === 'ar' ? prod.tagAr : prod.tagEn;
+                const desc = currentLang === 'ar' ? prod.descAr : prod.descEn;
+                const safeTitle = title.replace(/'/g, "\\'");
+
+                return `
+                    <article class="product-card interactive-target rounded-2xl bg-[#141417]/95 border border-white/15 overflow-hidden flex flex-col justify-between shadow-xl"
+                             onmousemove="tiltProductCard(event, this)" onmouseleave="resetProductCard(this)">
+                        <div>
+                            <div class="relative aspect-[3/4] bg-black overflow-hidden cursor-pointer group" onclick="openProductModal('${prod.id}')">
+                                <img src="${prod.image}" alt="${title}" loading="lazy"
+                                     onerror="handleProductImageError(this, '${safeTitle}', ${prod.price}, '${prod.accent}')"
+                                     class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                <div class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-mono-tech uppercase text-white/90">
+                                    ${tag}
+                                </div>
+                                <div class="absolute bottom-3 end-3 px-3 py-1.5 rounded-full bg-white/90 text-[#111113] text-[10px] font-mono-tech font-bold uppercase opacity-0 group-hover:opacity-100 transition-opacity">
+                                    ${dict.inspectBtn}
+                                </div>
+                            </div>
+
+                            <div class="p-4 sm:p-5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-display text-base sm:text-lg font-bold text-white leading-snug">${title}</h3>
+                                    <span class="font-mono-tech text-sm sm:text-base font-extrabold text-[#5ce1e6] shrink-0">${prod.price} L.E</span>
+                                </div>
+                                <p class="text-xs text-white/60 mt-2 line-clamp-2 leading-relaxed">${desc}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 grid grid-cols-2 gap-2">
+                            <button onclick="addToBag('${prod.id}')" class="py-2.5 px-3 rounded-xl bg-white hover:bg-[#e62e1b] text-[#111113] hover:text-white text-[11px] font-mono-tech font-bold uppercase transition">
+                                ${dict.addToBag}
+                            </button>
+                            <button onclick="orderSingleProductWhatsApp('${prod.id}')" class="py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-[#111113] text-[11px] font-mono-tech font-bold uppercase transition">
+                                ${dict.orderNow}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            bindCursorHoverListeners();
+        }
+
+        function tiltProductCard(e, card) {
+            const rect = card.getBoundingClientRect();
+            const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+            const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+            card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+        }
+
+        function resetProductCard(card) {
+            card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        }
+
+        function addToBag(productId) {
+            const existing = bag.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                bag.push({ id: productId, qty: 1 });
+            }
+            renderBagUI();
+            showToast(I18N[currentLang].addedToast);
+        }
+
+        function changeQty(productId, delta) {
+            const item = bag.find(i => i.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                bag = bag.filter(i => i.id !== productId);
+            }
+            renderBagUI();
+        }
+
+        function renderBagUI() {
+            const totalQty = bag.reduce((sum, i) => sum + i.qty, 0);
+            const totalPrice = bag.reduce((sum, i) => {
+                const prod = PRODUCTS.find(p => p.id === i.id);
+                return sum + (prod ? prod.price * i.qty : 0);
+            }, 0);
+
+            document.getElementById('bag-count-badge').textContent = totalQty;
+            document.getElementById('cta-bag-count').textContent = totalQty;
+            document.getElementById('bag-total-price').textContent = `${totalPrice} L.E`;
+            document.getElementById('bag-subtitle').textContent = currentLang === 'ar'
+                ? `${totalQty} عنصر في السلة`
+                : `${totalQty} item${totalQty === 1 ? '' : 's'} selected`;
+
+            const container = document.getElementById('bag-items-container');
+            if (bag.length === 0) {
+                container.innerHTML = `<div class="p-6 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/60 text-center leading-relaxed">${I18N[currentLang].emptyBag}</div>`;
+                return;
+            }
+
+            container.innerHTML = bag.map(item => {
+                const prod = PRODUCTS.find(p => p.id === item.id);
+                if (!prod) return '';
+                const title = currentLang === 'ar' ? prod.nameAr : prod.nameEn;
+
+                return `
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
+                        <img src="${prod.image}" alt="${title}" class="w-14 h-16 rounded-xl object-cover bg-black shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-white truncate">${title}</div>
+                            <div class="text-xs font-mono-tech text-[#5ce1e6] mt-0.5">${prod.price * item.qty} L.E</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="changeQty('${prod.id}', -1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">−</button>
+                            <span class="w-5 text-center text-xs font-mono-tech">${item.qty}</span>
+                            <button onclick="changeQty('${prod.id}', 1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openBagDrawer() {
+            const backdrop = document.getElementById('bag-backdrop');
+            backdrop.classList.remove('opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto', 'open');
+        }
+
+        function closeBagDrawer() {
+            const backdrop = document.getElementById('bag-backdrop');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto', 'open');
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        // ==========================================
+        // 4. WHATSAPP ORDERING INTEGRATION
+        // ==========================================
+        const DEFAULT_WHATSAPP_NUMBER = '201132197443';
+
+        function getCleanWhatsAppNumber() {
+            const raw = document.getElementById('whatsapp-number-input').value || DEFAULT_WHATSAPP_NUMBER;
+            const digits = raw.replace(/[^\d]/g, '');
+            if (!digits) return DEFAULT_WHATSAPP_NUMBER;
+            if (digits.startsWith('01') && digits.length === 11) {
+                return `2${digits}`;
+            }
+            return digits;
+        }
+
+        function orderSingleProductWhatsApp(productId) {
+            const prod = PRODUCTS.find(p => p.id === productId);
+            if (!prod) return;
+            const phone = getCleanWhatsAppNumber();
+            const text = currentLang === 'ar'
+                ? `مرحباً vybe.e، أريد طلب:\n• ${prod.nameAr} (${prod.price} L.E)`
+                : `Hello vybe.e, I would like to order:\n• ${prod.nameEn} (${prod.price} L.E)`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function checkoutBagOnWhatsApp() {
+            if (bag.length === 0) {
+                showToast(currentLang === 'ar' ? 'أضف منتجاً أولاً!' : 'Add an item to your bag first!');
+                return;
+            }
+            const phone = getCleanWhatsAppNumber();
+            let total = 0;
+            const lines = bag.map(item => {
+                const prod = PRODUCTS.find(p => p.id === item.id);
+                if (!prod) return '';
+                const lineTotal = prod.price * item.qty;
+                total += lineTotal;
+                const title = currentLang === 'ar' ? prod.nameAr : prod.nameEn;
+                return `• ${title} x${item.qty} = ${lineTotal} L.E`;
+            }).filter(Boolean);
+
+            const header = currentLang === 'ar' ? 'مرحباً vybe.e، طلب جديد:' : 'Hello vybe.e, new order:';
+            const footer = currentLang === 'ar' ? `الإجمالي: ${total} L.E` : `Total: ${total} L.E`;
+            const fullMsg = `${header}\n${lines.join('\n')}\n\n${footer}`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(fullMsg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function sendDirectWhatsApp() {
+            const phone = getCleanWhatsAppNumber();
+            const text = currentLang === 'ar'
+                ? 'مرحباً vybe.e، أريد الاستفسار عن السلاسل والبندليات المتاحة.'
+                : 'Hello vybe.e, I would like to inquire about available silver snake chains and pendants.';
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // Product Inspector Modal
+        function openProductModal(productId) {
+            const prod = PRODUCTS.find(p => p.id === productId);
+            if (!prod) return;
+            const dict = I18N[currentLang];
+            const title = currentLang === 'ar' ? prod.nameAr : prod.nameEn;
+            const pmImg = document.getElementById('pm-img');
+            pmImg.dataset.fallbackApplied = '';
+            pmImg.onerror = () => handleProductImageError(pmImg, title, prod.price, prod.accent);
+            pmImg.src = prod.image;
+            pmImg.alt = title;
+            document.getElementById('pm-badge').textContent = currentLang === 'ar' ? prod.tagAr : prod.tagEn;
+            document.getElementById('pm-title').textContent = title;
+            document.getElementById('pm-price').textContent = `${prod.price} L.E`;
+            document.getElementById('pm-desc').textContent = currentLang === 'ar' ? prod.descAr : prod.descEn;
+
+            document.getElementById('pm-add-btn').textContent = dict.addToBag;
+            document.getElementById('pm-add-btn').onclick = () => {
+                addToBag(prod.id);
+                closeProductModal();
+            };
+            document.getElementById('pm-wa-btn').textContent = `${dict.orderNow}`;
+            document.getElementById('pm-wa-btn').onclick = () => orderSingleProductWhatsApp(prod.id);
+
+            document.getElementById('product-modal').classList.add('open');
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.remove('open');
+        }
+
+        // ==========================================
+        // 5. PHOTOREALISTIC 3D STUDIO (THREE.JS + GSAP)
+        // ==========================================
+        function createStudioPMREMEnvironment(renderer) {
+            const pmremGenerator = new THREE.PMREMGenerator(renderer);
+            pmremGenerator.compileEquirectangularShader();
+
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0x0b0b0e);
+
+            const softboxMatTop = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 4.2, 4.4), side: THREE.DoubleSide });
+            const softboxMatWarm = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, 0.45, 0.45), side: THREE.DoubleSide });
+            const softboxMatCool = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.8, 3.6), side: THREE.DoubleSide });
+            const stripLightMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.0, 5.0, 5.0), side: THREE.DoubleSide });
+
+            const topPanel = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), softboxMatTop);
+            topPanel.position.set(0, 11, 2);
+            topPanel.rotation.x = Math.PI / 2;
+            envScene.add(topPanel);
+
+            const rightStrip = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 16), stripLightMat);
+            rightStrip.position.set(11, 2, 4);
+            rightStrip.lookAt(0, 0, 0);
+            envScene.add(rightStrip);
+
+            const leftPanel = new THREE.Mesh(new THREE.PlaneGeometry(10, 12), softboxMatCool);
+            leftPanel.position.set(-11, 4, 3);
+            leftPanel.lookAt(0, 0, 0);
+            envScene.add(leftPanel);
+
+            const redBounce = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), softboxMatWarm);
+            redBounce.position.set(-5, -8, 5);
+            redBounce.lookAt(0, 0, 0);
+            envScene.add(redBounce);
+
+            const frontCatch = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), stripLightMat);
+            frontCatch.position.set(0, 5, 12);
+            frontCatch.lookAt(0, 0, 0);
+            envScene.add(frontCatch);
+
+            const renderTarget = pmremGenerator.fromScene(envScene, 0.035);
+            pmremGenerator.dispose();
+            return renderTarget.texture;
+        }
+
+        function createBrushedMetalMaps() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(0, 0, 256, 256);
+
+            for (let y = 0; y < 256; y++) {
+                const shade = 110 + Math.floor(Math.random() * 45);
+                ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+                ctx.fillRect(0, y, 256, 1);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 2);
+            return tex;
+        }
+
+        function createObsidianGrainMap() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            const imgData = ctx.createImageData(256, 256);
+            for (let i = 0; i < imgData.data.length; i += 4) {
+                const v = 115 + Math.floor(Math.random() * 32);
+                imgData.data[i] = v;
+                imgData.data[i + 1] = v;
+                imgData.data[i + 2] = v;
+                imgData.data[i + 3] = 255;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        const canvas = document.getElementById('webgl-canvas');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 14.0);
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        const envTexture = createStudioPMREMEnvironment(renderer);
+        scene.environment = envTexture;
+
+        const brushedTex = createBrushedMetalMaps();
+        const obsidianGrainTex = createObsidianGrainMap();
+
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x18181c, 0.45));
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+        keyLight.position.set(6, 9, 10);
+        keyLight.castShadow = true;
+        scene.add(keyLight);
+
+        const crimsonRimLight = new THREE.PointLight(0xe62e1b, 2.6, 26);
+        crimsonRimLight.position.set(-6.5, -3.5, 6);
+        scene.add(crimsonRimLight);
+
+        const chromeMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            metalness: 1.0,
+            roughness: 0.055,
+            envMap: envTexture,
+            envMapIntensity: 1.45
+        });
+
+        const brushedSteelMaterial = new THREE.MeshStandardMaterial({
+            color: 0xe6e8ed,
+            metalness: 0.96,
+            roughness: 0.17,
+            roughnessMap: brushedTex,
+            bumpMap: brushedTex,
+            bumpScale: 0.006,
+            envMap: envTexture,
+            envMapIntensity: 1.3
+        });
+
+        const centerpieceGroup = new THREE.Group();
+        centerpieceGroup.position.set(0.35, 0.25, 0);
+        scene.add(centerpieceGroup);
+
+        function createChromeSpikyStar() {
+            const starGroup = new THREE.Group();
+            const spikeDirections = [
+                [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0],
+                [0.72, 0.72, 0.16], [-0.72, 0.72, -0.16], [0.72, -0.72, -0.16], [-0.72, -0.72, 0.16],
+                [0, 0, 1], [0, 0, -1],
+                [0.52, 0.48, 0.70], [-0.52, -0.48, 0.70], [-0.52, 0.48, -0.70], [0.52, -0.48, -0.70]
+            ];
+
+            starGroup.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 3), chromeMaterial));
+
+            spikeDirections.forEach((dir, idx) => {
+                const vec = new THREE.Vector3(dir[0], dir[1], dir[2]).normalize();
+                const isMajor = idx < 4 || idx === 8 || idx === 9;
+                const length = isMajor ? 1.92 : 1.42;
+                const radius = isMajor ? 0.30 : 0.21;
+
+                const coneGeo = new THREE.CylinderGeometry(0.012, radius, length, 8, 1);
+                coneGeo.translate(0, length * 0.5, 0);
+                const spike = new THREE.Mesh(coneGeo, chromeMaterial);
+                spike.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vec);
+                starGroup.add(spike);
+            });
+
+            return starGroup;
+        }
+
+        const chromeStar = createChromeSpikyStar();
+        centerpieceGroup.add(chromeStar);
+
+        function createChamferedBoxGeometry(width, height, depth, radius) {
+            const shape = new THREE.Shape();
+            const r = radius - 0.00001;
+            const w = width / 2 - radius;
+            const h = height / 2 - radius;
+
+            shape.absarc(w, h, r, 0, Math.PI / 2, false);
+            shape.absarc(-w, h, r, Math.PI / 2, Math.PI, false);
+            shape.absarc(-w, -h, r, Math.PI, Math.PI * 1.5, false);
+            shape.absarc(w, -h, r, Math.PI * 1.5, Math.PI * 2, false);
+
+            const geom = new THREE.ExtrudeGeometry(shape, {
+                depth: depth - radius * 2,
+                bevelEnabled: true,
+                bevelSegments: 4,
+                steps: 1,
+                bevelSize: radius,
+                bevelThickness: radius,
+                curveSegments: 6
+            });
+            geom.center();
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        const matBlackKey = new THREE.MeshStandardMaterial({
+            color: 0x1e1e23,
+            roughness: 0.28,
+            metalness: 0.85,
+            bumpMap: obsidianGrainTex,
+            bumpScale: 0.008,
+            envMap: envTexture
+        });
+
+        const matRedKey = new THREE.MeshStandardMaterial({
+            color: 0xd91b2c,
+            roughness: 0.08,
+            metalness: 0.35,
+            envMap: envTexture
+        });
+
+        const matSilverKey = new THREE.MeshStandardMaterial({
+            color: 0xe2e5ec,
+            roughness: 0.18,
+            metalness: 0.95,
+            roughnessMap: brushedTex,
+            envMap: envTexture
+        });
+
+        const cubeSphereGroup = new THREE.Group();
+        centerpieceGroup.add(cubeSphereGroup);
+
+        const cubeParticles = [];
+        const totalCubes = 72;
+        const sphereRadius = 2.45;
+        const boxGeometry = createChamferedBoxGeometry(0.46, 0.46, 0.36, 0.055);
+
+        for (let i = 0; i < totalCubes; i++) {
+            const phi = Math.acos(1 - (2 * (i + 0.5)) / totalCubes);
+            const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+
+            const tx = sphereRadius * Math.sin(phi) * Math.cos(theta);
+            const ty = sphereRadius * Math.cos(phi);
+            const tz = sphereRadius * Math.sin(phi) * Math.sin(theta);
+
+            if (tz > 1.75 && Math.abs(tx) < 1.15 && Math.abs(ty) < 1.15) continue;
+
+            const chosenMat = i % 4 === 0 ? matRedKey : (i % 3 === 0 ? matSilverKey : matBlackKey);
+            const mesh = new THREE.Mesh(boxGeometry, chosenMat);
+
+            const targetPos = new THREE.Vector3(tx, ty, tz);
+            mesh.position.copy(targetPos);
+            mesh.lookAt(0, 0, 0);
+            const targetQuat = mesh.quaternion.clone();
+
+            const explodeDir = targetPos.clone().normalize();
+            const explodedPos = explodeDir.multiplyScalar(8.5 + (i % 7) * 1.4);
+
+            cubeSphereGroup.add(mesh);
+            cubeParticles.push({ mesh, targetPos, explodedPos, targetQuat, phase: i * 0.35 });
+        }
+
+        const chainGroup = new THREE.Group();
+        scene.add(chainGroup);
+        const chainLinks = [];
+        const numLinks = 36;
+        const linkGeo = new THREE.TorusGeometry(0.32, 0.098, 18, 32);
+        linkGeo.scale(1.48, 0.88, 1);
+
+        for (let i = 0; i < numLinks; i++) {
+            const link = new THREE.Mesh(linkGeo, brushedSteelMaterial);
+            chainGroup.add(link);
+            chainLinks.push(link);
+        }
+
+        const chainState = {
+            p0x: -8.5, p0y: -2.6, p0z: 2.2,
+            p1x: -2.2, p1y: -1.1, p1z: 3.1,
+            p2x: 2.6,  p2y: -1.8, p2z: 2.8,
+            p3x: 8.8,  p3y: 1.6,  p3z: 1.5,
+            twist: 0
+        };
+
+        function updateChainGeometry(time) {
+            const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(chainState.p0x, chainState.p0y + Math.sin(time * 1.4) * 0.15, chainState.p0z),
+                new THREE.Vector3(chainState.p1x, chainState.p1y + Math.cos(time * 1.2) * 0.18, chainState.p1z),
+                new THREE.Vector3(chainState.p2x, chainState.p2y + Math.sin(time * 1.3 + 1) * 0.18, chainState.p2z),
+                new THREE.Vector3(chainState.p3x, chainState.p3y + Math.cos(time * 1.1) * 0.15, chainState.p3z)
+            ]);
+            const tangent = new THREE.Vector3();
+
+            for (let i = 0; i < numLinks; i++) {
+                const t = i / (numLinks - 1);
+                const pos = curve.getPointAt(t);
+                curve.getTangentAt(t, tangent);
+                const link = chainLinks[i];
+                link.position.copy(pos);
+                link.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), tangent.normalize());
+                link.rotateX((i % 2 === 0 ? 0 : Math.PI / 2) + chainState.twist + t * 1.2);
+            }
+        }
+
+        const assemblyProgress = { value: 0 };
+
+        function playAssemblyIntro() {
+            assemblyProgress.value = 0;
+            gsap.to(assemblyProgress, { value: 1, duration: 2.2, ease: 'power4.out' });
+        }
+
+        function replayAssemblyIntro() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(playAssemblyIntro, 250);
+        }
+
+        function initScrollChoreography() {
+            ScrollTrigger.create({
+                trigger: '#about',
+                start: 'top 65%',
+                end: 'top 15%',
+                onEnter: () => setThemeColors('#111113', '#ffffff', true),
+                onLeaveBack: () => setThemeColors('#f2f2f4', '#111113', false)
+            });
+
+            ScrollTrigger.create({
+                trigger: '#collection',
+                start: 'top 65%',
+                end: 'top 15%',
+                onEnter: () => setThemeColors('#9e1b0e', '#ffffff', true),
+                onLeaveBack: () => setThemeColors('#111113', '#ffffff', true)
+            });
+
+            ScrollTrigger.create({
+                trigger: '#contact',
+                start: 'top 65%',
+                end: 'top 15%',
+                onEnter: () => setThemeColors('#b81424', '#ffffff', true),
+                onLeaveBack: () => setThemeColors('#9e1b0e', '#ffffff', true)
+            });
+
+            const masterTl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: 'main',
+                    start: 'top top',
+                    end: 'bottom bottom',
+                    scrub: 1.1
+                }
+            });
+
+            masterTl.to(centerpieceGroup.position, { x: -3.8, y: 0.4, z: -2.2, duration: 1 }, 0)
+                .to(centerpieceGroup.scale, { x: 0.65, y: 0.65, z: 0.65, duration: 1 }, 0)
+                .to(chainState, {
+                    p0x: -8.5, p0y: 2.2, p0z: 1.8,
+                    p1x: -2.5, p1y: 0.5, p1z: 2.5,
+                    p2x: 2.8,  p2y: -0.9, p2z: 2.5,
+                    p3x: 8.8,  p3y: -2.4, p3z: 1.8,
+                    twist: Math.PI * 1.5,
+                    duration: 1
+                }, 0)
+                .to(centerpieceGroup.position, { x: 4.2, y: -0.4, z: -2.5, duration: 1 }, 1)
+                .to(centerpieceGroup.scale, { x: 0.52, y: 0.52, z: 0.52, duration: 1 }, 1)
+                .to(chainState, {
+                    p0x: -9.0, p0y: -1.4, p0z: 2.0,
+                    p1x: -2.8, p1y: 1.6,  p1z: 2.8,
+                    p2x: 3.0,  p2y: -1.5, p2z: 2.6,
+                    p3x: 9.0,  p3y: 1.2,  p3z: 1.5,
+                    twist: Math.PI * 3.0,
+                    duration: 1
+                }, 1)
+                .to(centerpieceGroup.position, { x: -5.4, y: 2.8, z: -4.0, duration: 1 }, 2)
+                .to(centerpieceGroup.scale, { x: 0.35, y: 0.35, z: 0.35, duration: 1 }, 2);
+        }
+
+        function setThemeColors(bgHex, textHex, isDarkMode) {
+            gsap.to('body', { backgroundColor: bgHex, color: textHex, duration: 0.65, ease: 'power2.out' });
+            const logoText = document.getElementById('nav-logo-text');
+            const navLinks = document.getElementById('nav-links');
+            const navBag = document.getElementById('nav-bag-btn');
+
+            if (isDarkMode) {
+                logoText.style.color = '#ffffff';
+                navLinks.style.color = 'rgba(255, 255, 255, 0.8)';
+                navBag.style.backgroundColor = '#e62e1b';
+                navBag.style.color = '#ffffff';
+            } else {
+                logoText.style.color = '#111113';
+                navLinks.style.color = 'rgba(17, 17, 19, 0.75)';
+                navBag.style.backgroundColor = '#111113';
+                navBag.style.color = '#ffffff';
+            }
+        }
+
+        const mouseNorm = { x: 0, y: 0 };
+        const smoothMouse = { x: 0, y: 0 };
+        const cursorFollower = document.getElementById('cursor-follower');
+
+        window.addEventListener('mousemove', (e) => {
+            mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            if (cursorFollower) {
+                cursorFollower.style.left = `${e.clientX}px`;
+                cursorFollower.style.top = `${e.clientY}px`;
+            }
+        });
+
+        function bindCursorHoverListeners() {
+            document.querySelectorAll('.interactive-target').forEach(el => {
+                el.addEventListener('mouseenter', () => cursorFollower && cursorFollower.classList.add('hovering'));
+                el.addEventListener('mouseleave', () => cursorFollower && cursorFollower.classList.remove('hovering'));
+            });
+        }
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsed = clock.getElapsedTime();
+
+            smoothMouse.x += (mouseNorm.x - smoothMouse.x) * 0.06;
+            smoothMouse.y += (mouseNorm.y - smoothMouse.y) * 0.06;
+
+            chromeStar.rotation.y = elapsed * 0.65 + smoothMouse.x * 0.8;
+            chromeStar.rotation.x = Math.sin(elapsed * 0.5) * 0.35 - smoothMouse.y * 0.6;
+            chromeStar.rotation.z = elapsed * 0.25;
+
+            cubeSphereGroup.rotation.y = -elapsed * 0.28 + smoothMouse.x * 0.45;
+            cubeSphereGroup.rotation.x = Math.cos(elapsed * 0.35) * 0.22 - smoothMouse.y * 0.35;
+
+            const p = assemblyProgress.value;
+            for (let i = 0; i < cubeParticles.length; i++) {
+                const item = cubeParticles[i];
+                item.mesh.position.lerpVectors(item.explodedPos, item.targetPos, p);
+                if (p < 0.99) {
+                    item.mesh.rotation.x = (1 - p) * (i + elapsed * 3);
+                    item.mesh.rotation.y = (1 - p) * (i * 0.7 + elapsed * 2);
+                } else {
+                    item.mesh.quaternion.slerp(item.targetQuat, 0.15);
+                }
+            }
+
+            updateChainGeometry(elapsed);
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            const aspect = window.innerWidth / window.innerHeight;
+            camera.aspect = aspect;
+            camera.position.z = aspect < 0.75 ? 17.5 : 13.5;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        function activateService(index) {
+            document.querySelectorAll('.service-row').forEach((row, i) => {
+                row.classList.toggle('active', i === index);
+            });
+        }
+
+        // Interactive 3D Tilt on Studio ID Lanyard Badge
+        const badgeCard = document.getElementById('id-badge-card');
+        const badgeSheen = document.getElementById('id-badge-sheen');
+
+        if (badgeCard) {
+            badgeCard.addEventListener('mousemove', (e) => {
+                const rect = badgeCard.getBoundingClientRect();
+                const rotateX = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -18;
+                const rotateY = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 18;
+                badgeCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.045, 1.045, 1.045)`;
+                badgeSheen.style.opacity = '1';
+            });
+
+            badgeCard.addEventListener('mouseleave', () => {
+                badgeCard.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                badgeSheen.style.opacity = '0';
+            });
+        }
+
+        let toastTimer;
+        function showToast(message) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = message;
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('opacity-100');
+                el.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        window.onload = function () {
+            renderProducts('all');
+            renderBagUI();
+            bindCursorHoverListeners();
+
+            const aspect = window.innerWidth / window.innerHeight;
+            camera.position.z = aspect < 0.75 ? 17.5 : 13.5;
+            playAssemblyIntro();
+            initScrollChoreography();
+            animate();
+        };
+    </script>
+</body>
+</html>
