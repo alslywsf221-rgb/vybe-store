@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VYBE.E — 3D Luxury Sterling Silver &amp; Chains</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Google Fonts: Syne, Space Grotesk, Cairo & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #060608;
+            --accent-crimson: #d91e36;
+            --accent-violet: #6d28d9;
+            --accent-cyan: #5ce1e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            font-family: 'Cairo', 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html[dir="ltr"] body {
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+        }
+
+        .font-display {
+            font-family: 'Syne', 'Cairo', sans-serif;
+        }
+
+        html[dir="rtl"] .font-display {
+            font-family: 'Cairo', 'Syne', sans-serif;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.08em;
+        }
+
+        /* Fixed Fullscreen WebGL Canvas */
+        #webgl-stage {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            touch-action: pan-y;
+        }
+
+        /* Architectural Grid Overlay (ALCHE 00:04 Inspired) */
+        .arch-grid {
+            background-size: 64px 64px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        }
+
+        /* Film Grain Texture */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Cursor Follower (Desktop) */
+        #cursor-dot {
+            position: fixed;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #ffffff;
+            mix-blend-mode: difference;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s ease, height 0.25s ease;
+        }
+        #cursor-dot.active {
+            width: 48px;
+            height: 48px;
+        }
+
+        /* Giant ALCHE-style Background Wordmark */
+        .hero-mega-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(4.2rem, 18vw, 22rem);
+            line-height: 0.85;
+            letter-spacing: -0.05em;
+            user-select: none;
+        }
+
+        /* Glassmorphism Studio Panels */
+        .glass-panel {
+            background: rgba(12, 12, 16, 0.62);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+        }
+
+        /* 3D Hotspot Pulse Ring */
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .hotspot-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            border: 1.5px solid #5ce1e6;
+            animation: pulseRing 2s infinite cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* FAQ Accordion Smooth Transition */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 220px;
+            opacity: 1;
+        }
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+            color: #d91e36;
+        }
+
+        /* Bag Drawer */
+        #bag-drawer {
+            transform: translateX(-100%);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        html[dir="ltr"] #bag-drawer {
+            transform: translateX(100%);
+        }
+        #bag-backdrop.open #bag-drawer {
+            transform: translateX(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060608;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d91e36;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="arch-grid selection:bg-[#d91e36] selection:text-white">
+
+    <!-- LOADING SCREEN (0% -> 100%) -->
+    <div id="loader-screen" class="fixed inset-0 z-50 bg-[#050507] flex flex-col items-center justify-center px-6 transition-opacity duration-700">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-3 h-3 rotate-45 bg-[#d91e36]"></div>
+            <span class="font-display text-2xl sm:text-3xl font-extrabold tracking-[0.2em] text-white">VYBE.E</span>
+            <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-white/10 text-[#5ce1e6]">STUDIO 3D</span>
+        </div>
+        <div class="w-64 sm:w-80 h-[2px] bg-white/10 rounded-full overflow-hidden">
+            <div id="loader-bar" class="h-full bg-gradient-to-r from-[#d91e36] via-[#5ce1e6] to-white w-0 transition-all duration-150"></div>
+        </div>
+        <div class="mt-3 flex items-center gap-4 font-mono-tech text-[11px] text-white/60">
+            <span id="loader-status">INITIALIZING PBR STUDIO...</span>
+            <span id="loader-percent" class="text-white font-bold">0%</span>
+        </div>
+    </div>
+
+    <!-- Grain & Custom Cursor -->
+    <div class="grain-overlay"></div>
+    <div id="cursor-dot" class="hidden md:block"></div>
+
+    <!-- FIXED FULLSCREEN THREE.JS CANVAS -->
+    <canvas id="webgl-stage"></canvas>
+
+    <!-- FIXED GLASS TOP HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between border-b border-white/10 bg-[#060608]/75 backdrop-blur-xl">
+        <!-- Brand Logo -->
+        <a href="#stage-hero" class="flex items-center gap-2.5 hover-target">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#d91e36] to-[#7f1d1d] flex items-center justify-center shadow-lg border border-white/20">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 19h20L12 2zm0 4.8L17.8 17H6.2L12 6.8z"/>
+                </svg>
+            </div>
+            <span class="font-display text-lg sm:text-xl font-extrabold tracking-wider text-white">VYBE.E</span>
+        </a>
+
+        <!-- Center Navigation -->
+        <nav class="hidden lg:flex items-center gap-7 text-xs font-mono-tech uppercase tracking-widest text-white/70">
+            <a href="#stage-hero" class="hover:text-white transition hover-target" data-i18n="navPrism">01 / PRISM</a>
+            <a href="#stage-carousel" class="hover:text-white transition hover-target" data-i18n="navCarousel">02 / 3D DROP</a>
+            <a href="#stage-macro" class="hover:text-white transition hover-target" data-i18n="navMacro">03 / 360° DETAIL</a>
+            <a href="#stage-catalog" class="hover:text-white transition hover-target" data-i18n="navCatalog">04 / CATALOG</a>
+            <a href="#stage-faq" class="hover:text-white transition hover-target" data-i18n="navFaq">05 / FAQ</a>
+        </nav>
+
+        <!-- Actions: Lang Switcher + WhatsApp Direct + Shopping Bag -->
+        <div class="flex items-center gap-2">
+            <button onclick="toggleLanguage()" id="lang-btn" class="hover-target px-3 py-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 text-[11px] font-mono-tech font-bold text-white transition">
+                EN
+            </button>
+
+            <a href="https://wa.me/201132197443?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20VYBE.E%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AA%D8%B4%D9%83%D9%8A%D9%84%D8%A9%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9" target="_blank" rel="noopener noreferrer"
+               class="hover-target hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#25D366]/20 border border-[#25D366]/40 text-[#4ade80] hover:bg-[#25D366] hover:text-black text-xs font-bold transition">
+                <span data-i18n="navWa">واتساب</span>
+            </a>
+
+            <button onclick="openBagDrawer()" class="hover-target px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-[#d91e36] hover:text-white text-xs font-bold transition flex items-center gap-2 shadow-lg">
+                <span data-i18n="navBag">السلة</span>
+                <span id="header-bag-count" class="px-1.5 py-0.5 rounded-full bg-[#d91e36] text-white font-mono-tech text-[10px]">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN SCROLL CONTENT (LAYERED OVER FIXED 3D STAGE)
+         ===================================================================== -->
+    <main class="relative z-10">
+
+        <!-- ===============================================================
+             SECTION 1: ALCHE-INSPIRED ARCHITECTURAL 3D PRISM HERO
+             =============================================================== -->
+        <section id="stage-hero" class="relative min-h-screen w-full flex flex-col justify-between pt-24 pb-8 px-4 sm:px-10 overflow-hidden">
+            <!-- Top Technical Telemetry Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs font-mono-tech text-white/50 border-b border-white/10 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#d91e36] animate-pulse"></span>
+                    <span data-i18n="heroTelemetryLeft">SYS.3D // STERLING SILVER 925 ARCHIVE</span>
+                </div>
+                <div class="hidden sm:block">CAIRO — EGYPT [30.0444° N, 31.2357° E]</div>
+                <div data-i18n="heroTelemetryRight">INTERACTIVE WEBGL STAGE</div>
+            </div>
+
+            <!-- Giant Background Wordmark Behind 3D Crystal Prism -->
+            <div class="relative my-auto flex flex-col items-center justify-center py-10 pointer-events-none">
+                <div class="hero-mega-title text-white/[0.09] tracking-tighter text-center">
+                    VYBE.E
+                </div>
+            </div>
+
+            <!-- Bottom Editorial Controls & CTA -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#d91e36]/20 border border-[#d91e36]/40 text-[11px] font-mono-tech text-[#ff6b7d]">
+                        <span data-i18n="heroPill">إصدار 2026 التفاعلي ثلاثي الأبعاد</span>
+                    </div>
+                    <h1 data-i18n="heroHeadline" class="font-display text-2xl sm:text-4xl font-extrabold leading-tight text-white">
+                        فضة إسترليني 925 بتصميم معماري واقعي 3D
+                    </h1>
+                    <p data-i18n="heroSub" class="text-xs sm:text-sm text-white/70 leading-relaxed max-w-xl">
+                        استكشف تشكيلة سلاسل وبندليات VYBE.E في استوديو ثلاثي الأبعاد تفاعلي بالكامل. حرّك القطع بزاوية 360° واطلب قطعتك مباشرة عبر واتساب.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <a href="#stage-carousel" class="hover-target px-5 py-2.5 rounded-full bg-[#d91e36] hover:bg-[#b9152b] text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-[#d91e36]/30 flex items-center gap-2">
+                            <span data-i18n="heroCtaPrimary">استكشف العرض التفاعلي 3D</span>
+                            <span>↓</span>
+                        </a>
+                        <a href="#stage-catalog" class="hover-target px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15 transition">
+                            <span data-i18n="heroCtaSecondary">تصفح الكتالوج الكامل</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 flex flex-col sm:flex-row lg:justify-end items-start sm:items-end gap-4">
+                    <div class="glass-panel rounded-2xl px-4 py-3 text-xs font-mono-tech text-white/75 flex items-center gap-3">
+                        <span class="w-2 h-2 rounded-full bg-[#5ce1e6]"></span>
+                        <span data-i18n="heroGestureHint">حرّك الماوس أو المس الشاشة لتدوير المنشور الكريستالي</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             SECTION 2: GIKO-INSPIRED INTERACTIVE 3D FLOATING CAROUSEL
+             =============================================================== -->
+        <section id="stage-carousel" class="relative min-h-screen w-full flex flex-col justify-between py-24 px-4 sm:px-10">
+            <!-- Section Header -->
+            <div class="max-w-7xl mx-auto w-full flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="font-mono-tech text-xs text-[#5ce1e6] uppercase tracking-widest block mb-1" data-i18n="carouselTag">
+                        [ 02 // INTERACTIVE 3D ARC SHOWCASE ]
+                    </span>
+                    <h2 data-i18n="carouselTitle" class="font-display text-3xl sm:text-5xl font-extrabold text-white">
+                        اختر قطعتك في الاستوديو
+                    </h2>
+                </div>
+
+                <!-- Carousel Dots & Swipe Hint -->
+                <div class="flex items-center gap-2" id="carousel-dots"></div>
+            </div>
+
+            <!-- Center Interactive Drag/Swipe Zone + Left/Right Controls -->
+            <div id="carousel-touch-zone" class="relative my-auto w-full max-w-7xl mx-auto h-[42vh] sm:h-[48vh] flex items-center justify-between select-none cursor-grab active:cursor-grabbing">
+                <!-- Previous Button -->
+                <button onclick="rotateCarousel(-1)" aria-label="Previous 3D Model"
+                        class="hover-target z-20 w-11 h-11 sm:w-14 sm:h-14 rounded-full glass-panel hover:bg-[#d91e36] hover:border-[#d91e36] text-white flex items-center justify-center transition shadow-2xl">
+                    <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+
+                <!-- Invisible Center Spacer so 3D Floating Arc Shines Clearly -->
+                <div class="flex-1 h-full flex items-end justify-center pb-2 pointer-events-none">
+                    <span class="px-3 py-1 rounded-full bg-black/50 border border-white/10 text-[10px] font-mono-tech text-white/60" data-i18n="carouselDragHint">
+                        اسحب يميناً أو يساراً للتبديل بين الـ 7 موديلات 3D
+                    </span>
+                </div>
+
+                <!-- Next Button -->
+                <button onclick="rotateCarousel(1)" aria-label="Next 3D Model"
+                        class="hover-target z-20 w-11 h-11 sm:w-14 sm:h-14 rounded-full glass-panel hover:bg-[#d91e36] hover:border-[#d91e36] text-white flex items-center justify-center transition shadow-2xl">
+                    <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Active 3D Product Floating Info Dock (GIKO Spotlight Pedestal UI) -->
+            <div class="max-w-4xl mx-auto w-full glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/15">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2.5">
+                            <span id="active-sku" class="font-mono-tech text-xs px-2.5 py-0.5 rounded-full bg-[#d91e36] text-white font-bold">VYB-01</span>
+                            <span id="active-badge" class="font-mono-tech text-[11px] text-[#5ce1e6] uppercase">925 STERLING SILVER</span>
+                        </div>
+                        <h3 id="active-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                            سلسلة كوبيان سيلفر 925
+                        </h3>
+                        <p id="active-desc" class="text-xs sm:text-sm text-white/70 max-w-xl leading-relaxed">
+                            سلسلة كوبيان ثقيلة مصقولة يدوياً بلمعة مرآة مع قفل محكم محفور بشعار VYBE.E.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end justify-between gap-3 shrink-0 border-t md:border-t-0 pt-4 md:pt-0 border-white/10">
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="active-price" class="font-display text-3xl sm:text-4xl font-black text-white">650</span>
+                            <span class="font-mono-tech text-xs font-bold text-[#5ce1e6]" data-i18n="currencyLabel">ج.م / EGP</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <button onclick="addActiveToBag()" class="hover-target flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white text-black hover:bg-[#5ce1e6] text-xs font-bold transition">
+                                <span data-i18n="btnAddBag">أضف للسلة</span>
+                            </button>
+                            <button onclick="orderActiveOnWhatsApp()" class="hover-target flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5b] text-black text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-lg">
+                                <span data-i18n="btnOrderWa">اطلب عبر واتساب</span>
+                                <span>↗</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             SECTION 3: GIKO 00:07-00:09 MACRO 360° INSPECTION & HOTSPOTS
+             =============================================================== -->
+        <section id="stage-macro" class="relative min-h-screen w-full flex flex-col justify-between py-24 px-4 sm:px-10">
+            <div class="max-w-7xl mx-auto w-full">
+                <span class="font-mono-tech text-xs text-[#ff6b7d] uppercase tracking-widest block mb-1" data-i18n="macroTag">
+                    [ 03 // 360° MACRO INSPECTION ]
+                </span>
+                <h2 data-i18n="macroTitle" class="font-display text-3xl sm:text-5xl font-extrabold text-white">
+                    تفاصيل هندسية تحت المجهر
+                </h2>
+            </div>
+
+            <!-- Interactive 3D Hotspot Pins + Detail Cards -->
+            <div class="max-w-7xl mx-auto w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-8">
+                <!-- Left Hotspot Selector Pills -->
+                <div class="lg:col-span-4 space-y-3">
+                    <button onclick="selectHotspot(0)" id="hs-btn-0" class="hotspot-card hover-target w-full text-start glass-panel rounded-2xl p-4 border-r-4 border-r-[#d91e36] transition">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono-tech text-xs text-[#5ce1e6] font-bold">01 // MATERIAL</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#d91e36]"></span>
+                        </div>
+                        <h4 data-i18n="hs1Title" class="font-display text-lg font-bold text-white mt-1">فضة إسترليني 925 أصلية</h4>
+                        <p data-i18n="hs1Desc" class="text-xs text-white/65 mt-1">سبائك نقية مختومة بعيار 925 مقاومة للصدأ وتغير اللون مع الاستخدام اليومي.</p>
+                    </button>
+
+                    <button onclick="selectHotspot(1)" id="hs-btn-1" class="hotspot-card hover-target w-full text-start glass-panel rounded-2xl p-4 opacity-70 hover:opacity-100 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono-tech text-xs text-[#5ce1e6] font-bold">02 // COATING</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-white/40"></span>
+                        </div>
+                        <h4 data-i18n="hs2Title" class="font-display text-lg font-bold text-white mt-1">طبقة حماية PVD Anti-Tarnish</h4>
+                        <p data-i18n="hs2Desc" class="text-xs text-white/65 mt-1">طلاء نانو شفاف يحافظ على اللمعة الفضية المرآتية ضد العرق والرطوبة.</p>
+                    </button>
+
+                    <button onclick="selectHotspot(2)" id="hs-btn-2" class="hotspot-card hover-target w-full text-start glass-panel rounded-2xl p-4 opacity-70 hover:opacity-100 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono-tech text-xs text-[#5ce1e6] font-bold">03 // CLASP &amp; ENGRAVING</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-white/40"></span>
+                        </div>
+                        <h4 data-i18n="hs3Title" class="font-display text-lg font-bold text-white mt-1">قفل محكم محفور بالليزر</h4>
+                        <p data-i18n="hs3Desc" class="text-xs text-white/65 mt-1">قفل مخصص محفور عليه ختم VYBE.E وعيار الفضة لثبات كامل وأمان عالي.</p>
+                    </button>
+                </div>
+
+                <!-- Center 3D Model View Area with Projected HTML Hotspot Markers -->
+                <div class="lg:col-span-5 relative h-72 sm:h-96 flex items-center justify-center">
+                    <!-- Hotspot 0 Marker -->
+                    <button onclick="selectHotspot(0)" style="top: 24%; left: 54%;"
+                            class="hotspot-pulse hover-target absolute w-6 h-6 rounded-full bg-[#d91e36] border-2 border-white text-[10px] font-mono-tech font-bold text-white flex items-center justify-center shadow-xl">
+                        1
+                    </button>
+                    <!-- Hotspot 1 Marker -->
+                    <button onclick="selectHotspot(1)" style="top: 52%; left: 38%;"
+                            class="hotspot-pulse hover-target absolute w-6 h-6 rounded-full bg-[#5ce1e6] border-2 border-white text-[10px] font-mono-tech font-bold text-black flex items-center justify-center shadow-xl">
+                        2
+                    </button>
+                    <!-- Hotspot 2 Marker -->
+                    <button onclick="selectHotspot(2)" style="top: 72%; left: 60%;"
+                            class="hotspot-pulse hover-target absolute w-6 h-6 rounded-full bg-white border-2 border-[#d91e36] text-[10px] font-mono-tech font-bold text-black flex items-center justify-center shadow-xl">
+                        3
+                    </button>
+                </div>
+
+                <!-- Right Live Spec Card -->
+                <div class="lg:col-span-3 glass-panel rounded-2xl p-5 space-y-4">
+                    <div class="font-mono-tech text-[11px] text-[#5ce1e6] uppercase" id="macro-active-tag">SPECIFICATION // 01</div>
+                    <h3 class="font-display text-xl font-extrabold text-white" id="macro-active-title">فضة إسترليني 925 أصلية</h3>
+                    <p class="text-xs text-white/75 leading-relaxed" id="macro-active-body">
+                        سبائك نقية مختومة بعيار 925 مقاومة للصدأ وتغير اللون مع الاستخدام اليومي، مصقولة يدوياً لتعكس الإضاءة بوضوح فائق.
+                    </p>
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono-tech">
+                        <span class="text-white/50">WARRANTY</span>
+                        <span class="text-[#4ade80] font-bold">LIFETIME SILVER</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <a href="#stage-catalog" class="inline-flex items-center gap-2 text-xs font-mono-tech text-white/60 hover:text-white transition">
+                    <span data-i18n="scrollToCatalog">تصفح جميع القطع الـ 7 بالأسفل</span>
+                    <span>↓</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             SECTION 4: FULL 7-PIECE CATALOG GRID (WITH 3D PREVIEW & WHATSAPP)
+             =============================================================== -->
+        <section id="stage-catalog" class="relative py-24 px-4 sm:px-10 bg-[#060608]/90 backdrop-blur-xl border-t border-white/10">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+                    <div>
+                        <span class="font-mono-tech text-xs text-[#5ce1e6] uppercase tracking-widest block mb-1" data-i18n="catTag">
+                            [ 04 // COMPLETE COLLECTION ]
+                        </span>
+                        <h2 data-i18n="catTitle" class="font-display text-3xl sm:text-5xl font-extrabold text-white">
+                            كتالوج VYBE.E الكامل
+                        </h2>
+                    </div>
+                    <p data-i18n="catSub" class="text-xs sm:text-sm text-white/65 max-w-md">
+                        اضغط على "معاينة 3D" لعرض أي سلسلة في الاستوديو التفاعلي أو اطلبها فوراً عبر واتساب.
+                    </p>
+                </div>
+
+                <!-- 7 Products Grid -->
+                <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ===============================================================
+             SECTION 5: FAQ ACCORDION (GIKO 00:10 INSPIRED) & FINALE CTA
+             =============================================================== -->
+        <section id="stage-faq" class="relative py-24 px-4 sm:px-10 bg-[#08080b]/95 border-t border-white/10">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-12">
+                    <span class="font-mono-tech text-xs text-[#d91e36] uppercase tracking-widest block mb-1">
+                        [ 05 // FOIRE AUX QUESTIONS / FAQ ]
+                    </span>
+                    <h2 data-i18n="faqTitle" class="font-display text-3xl sm:text-5xl font-extrabold text-white">
+                        الأسئلة الشائعة
+                    </h2>
+                </div>
+
+                <div class="divide-y divide-white/10 border-y border-white/10" id="faq-container">
+                    <!-- FAQ 1 -->
+                    <div class="faq-item open py-5 cursor-pointer" onclick="toggleFaq(this)">
+                        <div class="flex items-center justify-between gap-4">
+                            <h3 data-i18n="faq1Q" class="font-display text-lg sm:text-xl font-bold text-white">هل القطع مصنوعة من الفضة الإسترليني 925 الأصلية؟</h3>
+                            <span class="faq-icon font-mono-tech text-2xl text-white/70 transition-transform duration-300">+</span>
+                        </div>
+                        <div class="faq-answer pt-3">
+                            <p data-i18n="faq1A" class="text-xs sm:text-sm text-white/70 leading-relaxed">
+                                نعم، جميع سلاسل وبندليات VYBE.E مصنوعة من فضة إسترليني عيار 925 ومختومة رسمياً، ومغطاة بطبقة حماية PVD للحفاظ على اللمعة ومقاومة الأكسدة.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 2 -->
+                    <div class="faq-item py-5 cursor-pointer" onclick="toggleFaq(this)">
+                        <div class="flex items-center justify-between gap-4">
+                            <h3 data-i18n="faq2Q" class="font-display text-lg sm:text-xl font-bold text-white">كم يستغرق التوصيل داخل مصر؟</h3>
+                            <span class="faq-icon font-mono-tech text-2xl text-white/70 transition-transform duration-300">+</span>
+                        </div>
+                        <div class="faq-answer pt-3">
+                            <p data-i18n="faq2A" class="text-xs sm:text-sm text-white/70 leading-relaxed">
+                                يتم شحن الطلبات خلال 24 إلى 48 ساعة في القاهرة والجيزة، ومن 2 إلى 4 أيام عمل لباقي محافظات مصر مع إمكانية المعاينة عند الاستلام.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 3 -->
+                    <div class="faq-item py-5 cursor-pointer" onclick="toggleFaq(this)">
+                        <div class="flex items-center justify-between gap-4">
+                            <h3 data-i18n="faq3Q" class="font-display text-lg sm:text-xl font-bold text-white">كيف أؤكد طلبي عبر واتساب؟</h3>
+                            <span class="faq-icon font-mono-tech text-2xl text-white/70 transition-transform duration-300">+</span>
+                        </div>
+                        <div class="faq-answer pt-3">
+                            <p data-i18n="faq3A" class="text-xs sm:text-sm text-white/70 leading-relaxed">
+                                اختر القطع التي تريدها وأضفها للسلة أو اضغط على زر "اطلب عبر واتساب" مباشرة، وسيتم تحويلك لمحادثة واتساب (+201132197443) برسالة جاهزة تحتوي على الأكواد والأسعار.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finale Banner -->
+                <div class="mt-20 rounded-3xl p-8 sm:p-12 bg-gradient-to-br from-[#d91e36] via-[#881337] to-[#1e1b4b] border border-white/20 text-center space-y-5 shadow-2xl">
+                    <span class="font-mono-tech text-xs uppercase tracking-widest text-white/80">VYBE.E OFFICIAL STOREFRONT</span>
+                    <h2 data-i18n="finaleTitle" class="font-display text-3xl sm:text-5xl font-black text-white">
+                        جاهز تختار قطعتك؟
+                    </h2>
+                    <p data-i18n="finaleDesc" class="text-xs sm:text-sm text-white/85 max-w-lg mx-auto">
+                        تواصل معنا مباشرة على واتساب لأي استفسار أو لتأكيد طلبك مع تغليف VYBE.E الفاخر.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        <a href="https://wa.me/201132197443?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20VYBE.E%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D9%82%D8%B7%D8%B9%D8%A9%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9"
+                           target="_blank" rel="noopener noreferrer"
+                           class="hover-target px-7 py-3.5 rounded-full bg-white text-black hover:bg-[#5ce1e6] font-extrabold text-xs sm:text-sm transition shadow-xl">
+                            <span data-i18n="finaleWaBtn">تواصل على واتساب (+201132197443) ↗</span>
+                        </a>
+                        <button onclick="openBagDrawer()" class="hover-target px-7 py-3.5 rounded-full bg-black/40 hover:bg-black/60 text-white border border-white/25 font-bold text-xs sm:text-sm transition">
+                            <span data-i18n="finaleBagBtn">مراجعة السلة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Minimal Footer -->
+                <footer class="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono-tech text-white/50">
+                    <span>© 2026 VYBE.E — ALL RIGHTS RESERVED</span>
+                    <span>WHATSAPP: +201132197443</span>
+                </footer>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         SLIDE-OUT SHOPPING BAG & WHATSAPP CHECKOUT DRAWER
+         ===================================================================== -->
+    <div id="bag-backdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex justify-end" onclick="closeBagDrawer()">
+        <aside id="bag-drawer" class="w-full max-w-md h-full bg-[#0d0d11] border-s border-white/15 p-5 sm:p-6 flex flex-col justify-between overflow-y-auto" onclick="event.stopPropagation()">
+            <div>
+                <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                    <div>
+                        <h3 data-i18n="bagHeader" class="font-display text-2xl font-extrabold text-white">سلة المشتريات</h3>
+                        <p id="bag-count-sub" class="text-xs font-mono-tech text-white/55 mt-0.5">0 قطعة مختارة</p>
+                    </div>
+                    <button onclick="closeBagDrawer()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">✕</button>
+                </div>
+
+                <!-- Bag Items -->
+                <div id="bag-items-list" class="mt-4 space-y-3 max-h-[34vh] overflow-y-auto"></div>
+
+                <!-- Customer Details for Complete WhatsApp Order -->
+                <div class="mt-5 pt-4 border-t border-white/10 space-y-3">
+                    <div class="text-xs font-mono-tech text-[#5ce1e6] uppercase" data-i18n="custDetailsHeader">بيانات الشحن (اختياري)</div>
+                    <input id="cust-name" type="text" placeholder="الاسم بالكامل / Full Name"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[#5ce1e6]">
+                    <input id="cust-city" type="text" placeholder="المحافظة والعنوان / City & Address"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[#5ce1e6]">
+                </div>
+            </div>
+
+            <!-- Total & WhatsApp Send -->
+            <div class="pt-4 mt-4 border-t border-white/10 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span data-i18n="bagTotalLabel" class="font-mono-tech text-xs text-white/70 uppercase">الإجمالي</span>
+                    <span id="bag-total-egp" class="font-display text-2xl font-black text-[#5ce1e6]">0 EGP</span>
+                </div>
+
+                <button onclick="checkoutViaWhatsApp()" class="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5b] text-black font-extrabold text-xs sm:text-sm transition shadow-xl flex items-center justify-center gap-2">
+                    <span data-i18n="bagCheckoutBtn">إرسال الطلب عبر واتساب (+201132197443)</span>
+                    <span>↗</span>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-white text-black font-bold text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: CATALOG, I18N, BAG, & PHOTOREALISTIC 3D STUDIO ENGINE
+         ===================================================================== -->
+    <script>
+        // ==========================================
+        // 1. PRODUCT CATALOG (7 STERLING SILVER PIECES)
+        // ==========================================
+        const WHATSAPP_PHONE = '201132197443';
+
+        const CATALOG = [
+            {
+                id: 'vyb-01',
+                sku: 'VYB-01',
+                type: 'cuban',
+                price: 650,
+                rimColor: 0xd91e36,
+                accentHex: '#d91e36',
+                nameAr: 'سلسلة كوبيان سيلفر 925',
+                nameEn: 'Heavy Cuban Link 925',
+                badgeAr: 'الأكثر مبيعاً',
+                badgeEn: 'BESTSELLER',
+                descAr: 'سلسلة كوبيان ثقيلة مصقولة يدوياً بلمعة مرآة مع قفل صندوقي محفور بشعار VYBE.E.',
+                descEn: 'Hand-polished heavy sterling silver Cuban link chain with custom engraved box clasp.'
+            },
+            {
+                id: 'vyb-02',
+                sku: 'VYB-02',
+                type: 'star',
+                price: 580,
+                rimColor: 0x5ce1e6,
+                accentHex: '#5ce1e6',
+                nameAr: 'قلادة نجمة الكروم الثمانية',
+                nameEn: 'Chrome 8-Point Star Pendant',
+                badgeAr: 'إصدار محدود',
+                badgeEn: 'LIMITED DROP',
+                descAr: 'بندلية نجمة كروم ثلاثية الأبعاد بحواف حادة معلقة على سلسلة سنيك فضية مرنة.',
+                descEn: 'Sculpted 3D razor-edged chrome star pendant suspended on a fluid sterling silver snake chain.'
+            },
+            {
+                id: 'vyb-03',
+                sku: 'VYB-03',
+                type: 'spiked',
+                price: 790,
+                rimColor: 0x8b5cf6,
+                accentHex: '#8b5cf6',
+                nameAr: 'تشوكر سبايك ميتاليك',
+                nameEn: 'Architectural Spiked Choker',
+                badgeAr: 'ستريت وير',
+                badgeEn: 'AVANT-GARDE',
+                descAr: 'تصميم جريء بأشواك فضية متدرجة مصممة بدقة هندسية لإطلالة عصرية لافتة.',
+                descEn: 'Bold graduated sterling silver spike collar engineered for high-contrast streetwear layering.'
+            },
+            {
+                id: 'vyb-04',
+                sku: 'VYB-04',
+                type: 'pearl',
+                price: 620,
+                rimColor: 0xf43f5e,
+                accentHex: '#f43f5e',
+                nameAr: 'سلسلة اللؤلؤ والفضة الهجينة',
+                nameEn: 'Half-Pearl & Curb Hybrid',
+                badgeAr: 'تصميم مزدوج',
+                badgeEn: 'HYBRID SERIES',
+                descAr: 'دمج متوازن بين حبات اللؤلؤ اللامع وحلقات الفضة الإسترليني بفاصل معدني محفور.',
+                descEn: 'Symmetrical fusion of luminous shell pearls and heavy sterling silver curb links.'
+            },
+            {
+                id: 'vyb-05',
+                sku: 'VYB-05',
+                type: 'locket',
+                price: 720,
+                rimColor: 0x38bdf8,
+                accentHex: '#38bdf8',
+                nameAr: 'قلادة المنشور المزدوجة',
+                nameEn: 'Layered Prism Locket',
+                badgeAr: 'طبقات مزدوجة',
+                badgeEn: 'LAYERED DUO',
+                descAr: 'سلسلتان متدرجتان مع ميدالية منشورية محفورة تمنح عمقاً بصرياً أنيقاً.',
+                descEn: 'Dual-length sterling silver chains paired with a beveled geometric prism medallion.'
+            },
+            {
+                id: 'vyb-06',
+                sku: 'VYB-06',
+                type: 'signet',
+                price: 540,
+                rimColor: 0xf59e0b,
+                accentHex: '#f59e0b',
+                nameAr: 'قلادة سيجنيت دائرية محفورة',
+                nameEn: 'Engraved VYBE Signet Coin',
+                badgeAr: 'كلاسيك',
+                badgeEn: 'SIGNATURE',
+                descAr: 'ميدالية فضية دائرية سميكة بلمسة مصقولة وحواف مشطوفة مع سلسلة روب ملتوية.',
+                descEn: 'Heavy beveled sterling silver signet disc hung on a diamond-cut rope chain.'
+            },
+            {
+                id: 'vyb-07',
+                sku: 'VYB-07',
+                type: 'curb',
+                price: 950,
+                rimColor: 0xec4899,
+                accentHex: '#ec4899',
+                nameAr: 'سلسلة كيرب الملكية العريضة',
+                nameEn: 'Royal XL Curb Statement Chain',
+                badgeAr: 'فئة النخبة',
+                badgeEn: 'HEAVYWEIGHT',
+                descAr: 'أثقل قطعة في المجموعة بحلقات عريضة مسطحة تعكس الضوء من كل زاوية.',
+                descEn: 'Our heaviest flagship statement piece featuring wide diamond-cut flat curb links.'
+            }
+        ];
+
+        // ==========================================
+        // 2. BILINGUAL DICTIONARY (AR / EN)
+        // ==========================================
+        let lang = 'ar';
+
+        const DICT = {
+            ar: {
+                navPrism: '01 / المنشور 3D',
+                navCarousel: '02 / العرض التفاعلي',
+                navMacro: '03 / تفاصيل 360°',
+                navCatalog: '04 / الكتالوج',
+                navFaq: '05 / الأسئلة',
+                navWa: 'واتساب',
+                navBag: 'السلة',
+                heroTelemetryLeft: 'استوديو 3D // فضة إسترليني 925',
+                heroTelemetryRight: 'عرض تفاعلي مباشر',
+                heroPill: 'إصدار 2026 التفاعلي ثلاثي الأبعاد',
+                heroHeadline: 'فضة إسترليني 925 بتصميم معماري واقعي 3D',
+                heroSub: 'استكشف تشكيلة سلاسل وبندليات VYBE.E في استوديو ثلاثي الأبعاد تفاعلي بالكامل. حرّك القطع بزاوية 360° واطلب قطعتك مباشرة عبر واتساب.',
+                heroCtaPrimary: 'استكشف العرض التفاعلي 3D',
+                heroCtaSecondary: 'تصفح الكتالوج الكامل',
+                heroGestureHint: 'حرّك الماوس أو المس الشاشة لتدوير المنشور الكريستالي',
+                carouselTag: '[ 02 // استوديو العرض ثلاثي الأبعاد ]',
+                carouselTitle: 'اختر قطعتك في الاستوديو',
+                carouselDragHint: 'اسحب يميناً أو يساراً للتبديل بين الـ 7 موديلات 3D',
+                currencyLabel: 'ج.م / EGP',
+                btnAddBag: 'أضف للسلة',
+                btnOrderWa: 'اطلب عبر واتساب',
+                macroTag: '[ 03 // فحص التفاصيل بزاوية 360° ]',
+                macroTitle: 'تفاصيل هندسية تحت المجهر',
+                hs1Title: 'فضة إسترليني 925 أصلية',
+                hs1Desc: 'سبائك نقية مختومة بعيار 925 مقاومة للصدأ وتغير اللون مع الاستخدام اليومي.',
+                hs2Title: 'طبقة حماية PVD Anti-Tarnish',
+                hs2Desc: 'طلاء نانو شفاف يحافظ على اللمعة الفضية المرآتية ضد العرق والرطوبة.',
+                hs3Title: 'قفل محكم محفور بالليزر',
+                hs3Desc: 'قفل مخصص محفور عليه ختم VYBE.E وعيار الفضة لثبات كامل وأمان عالي.',
+                scrollToCatalog: 'تصفح جميع القطع الـ 7 بالأسفل',
+                catTag: '[ 04 // التشكيلة الكاملة ]',
+                catTitle: 'كتالوج VYBE.E الكامل',
+                catSub: 'اضغط على "معاينة 3D" لعرض أي سلسلة في الاستوديو التفاعلي أو اطلبها فوراً عبر واتساب.',
+                faqTitle: 'الأسئلة الشائعة',
+                faq1Q: 'هل القطع مصنوعة من الفضة الإسترليني 925 الأصلية؟',
+                faq1A: 'نعم، جميع سلاسل وبندليات VYBE.E مصنوعة من فضة إسترليني عيار 925 ومختومة رسمياً، ومغطاة بطبقة حماية PVD للحفاظ على اللمعة ومقاومة الأكسدة.',
+                faq2Q: 'كم يستغرق التوصيل داخل مصر؟',
+                faq2A: 'يتم شحن الطلبات خلال 24 إلى 48 ساعة في القاهرة والجيزة، ومن 2 إلى 4 أيام عمل لباقي محافظات مصر مع إمكانية المعاينة عند الاستلام.',
+                faq3Q: 'كيف أؤكد طلبي عبر واتساب؟',
+                faq3A: 'اختر القطع التي تريدها وأضفها للسلة أو اضغط على زر "اطلب عبر واتساب" مباشرة، وسيتم تحويلك لمحادثة واتساب (+201132197443) برسالة جاهزة تحتوي على الأكواد والأسعار.',
+                finaleTitle: 'جاهز تختار قطعتك؟',
+                finaleDesc: 'تواصل معنا مباشرة على واتساب لأي استفسار أو لتأكيد طلبك مع تغليف VYBE.E الفاخر.',
+                finaleWaBtn: 'تواصل على واتساب (+201132197443) ↗',
+                finaleBagBtn: 'مراجعة السلة',
+                bagHeader: 'سلة المشتريات',
+                custDetailsHeader: 'بيانات الشحن (اختياري)',
+                bagTotalLabel: 'الإجمالي',
+                bagCheckoutBtn: 'إرسال الطلب عبر واتساب (+201132197443)',
+                preview3dBtn: 'معاينة 3D',
+                addedToast: 'تمت إضافة القطعة إلى السلة ✓',
+                emptyBagMsg: 'السلة فارغة حالياً. أضف أي سلسلة من العرض 3D أو الكتالوج.'
+            },
+            en: {
+                navPrism: '01 / PRISM 3D',
+                navCarousel: '02 / 3D DROP',
+                navMacro: '03 / 360° DETAIL',
+                navCatalog: '04 / CATALOG',
+                navFaq: '05 / FAQ',
+                navWa: 'WhatsApp',
+                navBag: 'Bag',
+                heroTelemetryLeft: 'SYS.3D // STERLING SILVER 925 ARCHIVE',
+                heroTelemetryRight: 'INTERACTIVE WEBGL STAGE',
+                heroPill: '2026 INTERACTIVE 3D COLLECTION',
+                heroHeadline: 'ARCHITECTURAL 925 STERLING SILVER IN REALISTIC 3D',
+                heroSub: 'Explore VYBE.E chains and pendants in a real-time 3D studio. Inspect every reflection at 360° and order directly via WhatsApp.',
+                heroCtaPrimary: 'Explore 3D Carousel',
+                heroCtaSecondary: 'Browse Full Catalog',
+                heroGestureHint: 'Move cursor or touch screen to rotate the crystal prism',
+                carouselTag: '[ 02 // INTERACTIVE 3D ARC SHOWCASE ]',
+                carouselTitle: 'Select Your Piece in the Studio',
+                carouselDragHint: 'Swipe or drag left/right to rotate all 7 3D models',
+                currencyLabel: 'EGP',
+                btnAddBag: 'Add to Bag',
+                btnOrderWa: 'Order via WhatsApp',
+                macroTag: '[ 03 // 360° MACRO INSPECTION ]',
+                macroTitle: 'Precision Craftsmanship Up Close',
+                hs1Title: 'Authentic 925 Sterling Silver',
+                hs1Desc: 'Hallmarked solid 925 silver alloy engineered for daily durability and mirror shine.',
+                hs2Title: 'PVD Anti-Tarnish Shield',
+                hs2Desc: 'Microscopic protective coating resists oxidation, sweat, and humidity.',
+                hs3Title: 'Laser-Engraved Custom Clasp',
+                hs3Desc: 'Signature VYBE.E engraved clasp mechanism for secure everyday wear.',
+                scrollToCatalog: 'Browse all 7 pieces below',
+                catTag: '[ 04 // COMPLETE COLLECTION ]',
+                catTitle: 'Full VYBE.E Catalog',
+                catSub: 'Click "3D Preview" to inspect any piece on the live stage or order instantly on WhatsApp.',
+                faqTitle: 'Frequently Asked Questions',
+                faq1Q: 'Are all pieces made of genuine 925 sterling silver?',
+                faq1A: 'Yes, every VYBE.E necklace and pendant is crafted from hallmarked 925 sterling silver with an anti-tarnish PVD finish.',
+                faq2Q: 'How fast is delivery across Egypt?',
+                faq2A: 'Orders ship within 24–48 hours in Cairo & Giza, and 2–4 business days across all other governorates.',
+                faq3Q: 'How do I confirm my order on WhatsApp?',
+                faq3A: 'Add items to your bag or click "Order via WhatsApp" to open a pre-filled WhatsApp order message to +201132197443.',
+                finaleTitle: 'Ready to Claim Your Piece?',
+                finaleDesc: 'Message us directly on WhatsApp to confirm your order with signature VYBE.E packaging.',
+                finaleWaBtn: 'Chat on WhatsApp (+201132197443) ↗',
+                finaleBagBtn: 'Review Bag',
+                bagHeader: 'Shopping Bag',
+                custDetailsHeader: 'Shipping Details (Optional)',
+                bagTotalLabel: 'Total',
+                bagCheckoutBtn: 'Send Order on WhatsApp (+201132197443)',
+                preview3dBtn: '3D Preview',
+                addedToast: 'Added to bag ✓',
+                emptyBagMsg: 'Your bag is empty. Add any piece from the 3D showcase or catalog.'
+            }
+        };
+
+        function toggleLanguage() {
+            lang = lang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+
+            const d = DICT[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (d[key]) el.textContent = d[key];
+            });
+
+            updateActiveProductUI();
+            selectHotspot(currentHotspotIndex);
+            renderCatalogGrid();
+            renderBagUI();
+        }
+
+        // ==========================================
+        // 3. SHOPPING BAG & WHATSAPP INTEGRATION
+        // ==========================================
+        let bag = []; // [{ id, qty }]
+
+        function addToBag(productId) {
+            const existing = bag.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                bag.push({ id: productId, qty: 1 });
+            }
+            renderBagUI();
+            showToast(DICT[lang].addedToast);
+        }
+
+        function updateBagQty(productId, delta) {
+            const item = bag.find(i => i.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                bag = bag.filter(i => i.id !== productId);
+            }
+            renderBagUI();
+        }
+
+        function renderBagUI() {
+            const totalItems = bag.reduce((acc, i) => acc + i.qty, 0);
+            const totalEgp = bag.reduce((acc, i) => {
+                const p = CATALOG.find(prod => prod.id === i.id);
+                return acc + (p ? p.price * i.qty : 0);
+            }, 0);
+
+            document.getElementById('header-bag-count').textContent = totalItems;
+            document.getElementById('bag-count-sub').textContent = lang === 'ar'
+                ? `${totalItems} قطعة مختارة`
+                : `${totalItems} item(s) selected`;
+            document.getElementById('bag-total-egp').textContent = `${totalEgp} EGP`;
+
+            const list = document.getElementById('bag-items-list');
+            if (bag.length === 0) {
+                list.innerHTML = `<div class="p-5 rounded-2xl bg-white/5 border border-white/10 text-xs text-white/60 text-center">${DICT[lang].emptyBagMsg}</div>`;
+                return;
+            }
+
+            list.innerHTML = bag.map(item => {
+                const p = CATALOG.find(prod => prod.id === item.id);
+                if (!p) return '';
+                const name = lang === 'ar' ? p.nameAr : p.nameEn;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="font-mono-tech text-[10px] text-[#5ce1e6]">${p.sku}</span>
+                            <div class="text-xs sm:text-sm font-bold text-white truncate">${name}</div>
+                            <div class="font-mono-tech text-xs text-white/70 mt-0.5">${p.price * item.qty} EGP</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="updateBagQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">−</button>
+                            <span class="font-mono-tech text-xs w-4 text-center">${item.qty}</span>
+                            <button onclick="updateBagQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function orderSingleViaWhatsApp(productId) {
+            const p = CATALOG.find(prod => prod.id === productId);
+            if (!p) return;
+            const msg = lang === 'ar'
+                ? `مرحباً VYBE.E، أريد طلب القطعة التالية:\n• الكود: ${p.sku}\n• المنتج: ${p.nameAr}\n• السعر: ${p.price} EGP`
+                : `Hello VYBE.E, I would like to order:\n• SKU: ${p.sku}\n• Item: ${p.nameEn}\n• Price: ${p.price} EGP`;
+            window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function checkoutViaWhatsApp() {
+            if (bag.length === 0) {
+                showToast(lang === 'ar' ? 'أضف قطعة للسلة أولاً' : 'Add an item to your bag first');
+                return;
+            }
+            let total = 0;
+            const lines = bag.map(item => {
+                const p = CATALOG.find(prod => prod.id === item.id);
+                if (!p) return '';
+                const sub = p.price * item.qty;
+                total += sub;
+                const title = lang === 'ar' ? p.nameAr : p.nameEn;
+                return `• [${p.sku}] ${title} (x${item.qty}) = ${sub} EGP`;
+            }).filter(Boolean);
+
+            const custName = document.getElementById('cust-name').value.trim();
+            const custCity = document.getElementById('cust-city').value.trim();
+            let customerBlock = '';
+            if (custName || custCity) {
+                customerBlock = `\n\n${lang === 'ar' ? 'بيانات العميل:' : 'Customer Details:'}`
+                    + (custName ? `\n- ${custName}` : '')
+                    + (custCity ? `\n- ${custCity}` : '');
+            }
+
+            const header = lang === 'ar' ? 'مرحباً VYBE.E، طلب جديد من الموقع:' : 'Hello VYBE.E, new order from storefront:';
+            const footer = lang === 'ar' ? `الإجمالي: ${total} EGP` : `Total: ${total} EGP`;
+            const fullText = `${header}\n${lines.join('\n')}\n\n${footer}${customerBlock}`;
+
+            window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(fullText)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openBagDrawer() {
+            const el = document.getElementById('bag-backdrop');
+            el.classList.remove('opacity-0', 'pointer-events-none');
+            el.classList.add('opacity-100', 'pointer-events-auto', 'open');
+        }
+
+        function closeBagDrawer() {
+            const el = document.getElementById('bag-backdrop');
+            el.classList.remove('opacity-100', 'pointer-events-auto', 'open');
+            el.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function toggleFaq(el) {
+            el.classList.toggle('open');
+        }
+
+        let toastTimeout;
+        function showToast(text) {
+            const box = document.getElementById('toast-box');
+            box.textContent = text;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        // ==========================================
+        // 4. HOTSPOT INTERACTION LOGIC
+        // ==========================================
+        let currentHotspotIndex = 0;
+
+        function selectHotspot(idx) {
+            currentHotspotIndex = idx;
+            const hotspotData = [
+                {
+                    tag: 'SPECIFICATION // 01',
+                    title: DICT[lang].hs1Title,
+                    body: DICT[lang].hs1Desc
+                },
+                {
+                    tag: 'SPECIFICATION // 02',
+                    title: DICT[lang].hs2Title,
+                    body: DICT[lang].hs2Desc
+                },
+                {
+                    tag: 'SPECIFICATION // 03',
+                    title: DICT[lang].hs3Title,
+                    body: DICT[lang].hs3Desc
+                }
+            ];
+
+            document.querySelectorAll('.hotspot-card').forEach((card, i) => {
+                if (i === idx) {
+                    card.classList.remove('opacity-70');
+                    card.classList.add('border-r-4', 'border-r-[#d91e36]');
+                } else {
+                    card.classList.add('opacity-70');
+                    card.classList.remove('border-r-4', 'border-r-[#d91e36]');
+                }
+            });
+
+            const active = hotspotData[idx];
+            document.getElementById('macro-active-tag').textContent = active.tag;
+            document.getElementById('macro-active-title').textContent = active.title;
+            document.getElementById('macro-active-body').textContent = active.body;
+        }
+
+        // ==========================================
+        // 5. THREE.JS PHOTOREALISTIC 3D STUDIO ENGINE
+        // ==========================================
+        const canvas = document.getElementById('webgl-stage');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x060608, 0.032);
+
+        const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0.2, 11.5);
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+
+        // Procedural Studio HDRI Environment Map (PMREMGenerator)
+        function buildStudioEnvironment() {
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            pmrem.compileEquirectangularShader();
+
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0x07070a);
+
+            const whiteSoftbox = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.0, 5.0, 5.4), side: THREE.DoubleSide });
+            const crimsonBox = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 0.4, 0.8), side: THREE.DoubleSide });
+            const cyanBox = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.8, 3.6, 4.4), side: THREE.DoubleSide });
+
+            const topLight = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), whiteSoftbox);
+            topLight.position.set(0, 12, 2);
+            topLight.rotation.x = Math.PI / 2;
+            envScene.add(topLight);
+
+            const leftCrimson = new THREE.Mesh(new THREE.PlaneGeometry(12, 14), crimsonBox);
+            leftCrimson.position.set(-12, 2, 4);
+            leftCrimson.lookAt(0, 0, 0);
+            envScene.add(leftCrimson);
+
+            const rightCyan = new THREE.Mesh(new THREE.PlaneGeometry(12, 14), cyanBox);
+            rightCyan.position.set(12, 3, 4);
+            rightCyan.lookAt(0, 0, 0);
+            envScene.add(rightCyan);
+
+            const frontStrip = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.5), whiteSoftbox);
+            frontStrip.position.set(0, 3, 13);
+            frontStrip.lookAt(0, 0, 0);
+            envScene.add(frontStrip);
+
+            const envRT = pmrem.fromScene(envScene, 0.035);
+            pmrem.dispose();
+            return envRT.texture;
+        }
+
+        const studioEnv = buildStudioEnvironment();
+        scene.environment = studioEnv;
+
+        // Procedural Engraved Tag Texture for Each Necklace
+        function createEngravedTagTexture(sku, accentHex) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#d4d8e0';
+            ctx.fillRect(0, 0, 256, 128);
+
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(10, 10, 236, 108);
+
+            ctx.fillStyle = accentHex;
+            ctx.fillRect(18, 18, 14, 92);
+
+            ctx.fillStyle = '#09090b';
+            ctx.font = 'bold 34px monospace';
+            ctx.fillText('VYBE.E 925', 46, 58);
+
+            ctx.font = 'bold 26px monospace';
+            ctx.fillStyle = '#3f3f46';
+            ctx.fillText(sku, 46, 96);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.encoding = THREE.sRGBEncoding;
+            return tex;
+        }
+
+        // Studio Lights
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x09090b, 0.55));
+
+        const keySpot = new THREE.SpotLight(0xffffff, 2.4, 40, Math.PI / 4, 0.5, 1);
+        keySpot.position.set(4, 9, 10);
+        scene.add(keySpot);
+
+        const crimsonSpot = new THREE.PointLight(0xd91e36, 3.5, 22);
+        crimsonSpot.position.set(-4.5, -1.5, 5);
+        scene.add(crimsonSpot);
+
+        const violetSpot = new THREE.PointLight(0x7c3aed, 2.8, 22);
+        violetSpot.position.set(4.5, 2.5, 4);
+        scene.add(violetSpot);
+
+        // Shared Sterling Silver & Glass Materials
+        const silverMirrorMat = new THREE.MeshStandardMaterial({
+            color: 0xf8fafc,
+            metalness: 1.0,
+            roughness: 0.06,
+            envMap: studioEnv,
+            envMapIntensity: 1.55
+        });
+
+        const silverBrushedMat = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            metalness: 0.96,
+            roughness: 0.18,
+            envMap: studioEnv,
+            envMapIntensity: 1.35
+        });
+
+        const pearlMat = new THREE.MeshPhysicalMaterial({
+            color: 0xfdf8f6,
+            metalness: 0.05,
+            roughness: 0.14,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.08,
+            envMap: studioEnv
+        });
+
+        const crystalPrismMat = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            metalness: 0.1,
+            roughness: 0.03,
+            transmission: 0.88,
+            ior: 1.65,
+            thickness: 1.4,
+            clearcoat: 1.0,
+            envMap: studioEnv,
+            envMapIntensity: 2.0
+        });
+
+        // ==========================================
+        // STAGE 1: ALCHE ARCHITECTURAL 3D PRISM GROUP
+        // ==========================================
+        const heroPrismGroup = new THREE.Group();
+        scene.add(heroPrismGroup);
+
+        // Beveled Triangular Crystal Prism
+        const triShape = new THREE.Shape();
+        const R = 2.2;
+        triShape.moveTo(0, R);
+        triShape.lineTo(-R * Math.sin(Math.PI / 3), -R * 0.5);
+        triShape.lineTo(R * Math.sin(Math.PI / 3), -R * 0.5);
+        triShape.closePath();
+
+        const prismGeo = new THREE.ExtrudeGeometry(triShape, {
+            depth: 0.55,
+            bevelEnabled: true,
+            bevelSegments: 5,
+            steps: 1,
+            bevelSize: 0.14,
+            bevelThickness: 0.14
+        });
+        prismGeo.center();
+
+        const crystalPrismMesh = new THREE.Mesh(prismGeo, crystalPrismMat);
+        heroPrismGroup.add(crystalPrismMesh);
+
+        // Chrome Wireframe Frame Around Prism
+        const prismEdges = new THREE.EdgesGeometry(prismGeo, 22);
+        const prismWire = new THREE.LineSegments(
+            prismEdges,
+            new THREE.LineBasicMaterial({ color: 0x5ce1e6, transparent: true, opacity: 0.65 })
+        );
+        prismWire.scale.setScalar(1.06);
+        heroPrismGroup.add(prismWire);
+
+        // Orbiting Silver Chain Ring Inside Prism
+        const heroRing = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.065, 20, 64), silverMirrorMat);
+        heroRing.rotation.x = Math.PI / 3;
+        heroPrismGroup.add(heroRing);
+
+        // ==========================================
+        // STAGE 2 & 3: 7 PROCEDURAL 3D JEWELRY MODELS
+        // ==========================================
+        const carouselGroup = new THREE.Group();
+        carouselGroup.position.set(0, -14, 0);
+        scene.add(carouselGroup);
+
+        // Volumetric Spotlight Floor Disc (GIKO 00:05 Pedestal Glow)
+        const floorGlowGeo = new THREE.CircleGeometry(3.4, 48);
+        const floorGlowMat = new THREE.MeshBasicMaterial({
+            color: 0xd91e36,
+            transparent: true,
+            opacity: 0.22,
+            side: THREE.DoubleSide
+        });
+        const floorGlow = new THREE.Mesh(floorGlowGeo, floorGlowMat);
+        floorGlow.rotation.x = -Math.PI / 2;
+        floorGlow.position.set(0, -2.35, 1.8);
+        carouselGroup.add(floorGlow);
+
+        function buildJewelryModel(product) {
+            const group = new THREE.Group();
+            const linkCount = 34;
+            const chainRadiusX = 1.05;
+            const chainRadiusY = 1.45;
+
+            // 1. Build Necklace Loop
+            for (let i = 0; i < linkCount; i++) {
+                const angle = (i / linkCount) * Math.PI * 2;
+                const x = Math.sin(angle) * chainRadiusX;
+                const y = Math.cos(angle) * chainRadiusY + 0.25;
+                const z = Math.sin(angle * 2) * 0.08;
+
+                let linkMesh;
+                if (product.type === 'pearl' && x < 0) {
+                    linkMesh = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 16), pearlMat);
+                } else {
+                    const torus = new THREE.TorusGeometry(
+                        product.type === 'curb' ? 0.135 : 0.105,
+                        product.type === 'curb' ? 0.044 : 0.032,
+                        12,
+                        24
+                    );
+                    linkMesh = new THREE.Mesh(torus, i % 2 === 0 ? silverMirrorMat : silverBrushedMat);
+                    linkMesh.rotation.z = -angle;
+                    linkMesh.rotation.y = (i % 2 === 0 ? 0.35 : -0.35);
+                }
+
+                linkMesh.position.set(x, y, z);
+                group.add(linkMesh);
+            }
+
+            // 2. Build Center Pendant / Architectural Feature
+            const bottomY = -chainRadiusY + 0.25;
+
+            if (product.type === 'star') {
+                // 8-Pointed Chrome Star Pendant
+                const starGroup = new THREE.Group();
+                starGroup.position.set(0, bottomY - 0.35, 0.08);
+                const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 1), silverMirrorMat);
+                starGroup.add(core);
+
+                for (let s = 0; s < 8; s++) {
+                    const a = (s / 8) * Math.PI * 2;
+                    const len = s % 2 === 0 ? 0.62 : 0.42;
+                    const cone = new THREE.ConeGeometry(0.085, len, 6);
+                    cone.translate(0, len * 0.5, 0);
+                    const spike = new THREE.Mesh(cone, silverMirrorMat);
+                    spike.rotation.z = a;
+                    starGroup.add(spike);
+                }
+                group.add(starGroup);
+            } else if (product.type === 'spiked') {
+                // Architectural Spikes Around Bottom Arc
+                for (let k = -4; k <= 4; k++) {
+                    const a = Math.PI + k * 0.24;
+                    const sx = Math.sin(a) * chainRadiusX;
+                    const sy = Math.cos(a) * chainRadiusY + 0.25;
+                    const spikeLen = 0.55 - Math.abs(k) * 0.06;
+                    const cone = new THREE.ConeGeometry(0.065, spikeLen, 8);
+                    cone.translate(0, -spikeLen * 0.5, 0);
+                    const spike = new THREE.Mesh(cone, silverMirrorMat);
+                    spike.position.set(sx, sy, 0.06);
+                    spike.rotation.z = k * 0.22;
+                    group.add(spike);
+                }
+            } else if (product.type === 'locket') {
+                // Beveled Triangular Prism Locket
+                const locket = new THREE.Mesh(prismGeo, silverMirrorMat);
+                locket.scale.setScalar(0.24);
+                locket.position.set(0, bottomY - 0.35, 0.08);
+                group.add(locket);
+            } else if (product.type === 'signet') {
+                // Engraved Round Coin Medallion
+                const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.09, 32), silverMirrorMat);
+                coin.rotation.x = Math.PI / 2;
+                coin.position.set(0, bottomY - 0.36, 0.08);
+                group.add(coin);
+            }
+
+            // 3. Engraved VYBE.E 925 Clasp Tag at Top
+            const tagTex = createEngravedTagTexture(product.sku, product.accentHex);
+            const tagMat = new THREE.MeshStandardMaterial({
+                map: tagTex,
+                metalness: 0.75,
+                roughness: 0.22,
+                envMap: studioEnv
+            });
+            const tagMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.23, 0.04), tagMat);
+            tagMesh.position.set(0.28, chainRadiusY + 0.25, 0.12);
+            tagMesh.rotation.z = -0.25;
+            group.add(tagMesh);
+
+            return group;
+        }
+
+        const jewelryMeshes = CATALOG.map(prod => {
+            const mesh = buildJewelryModel(prod);
+            carouselGroup.add(mesh);
+            return mesh;
+        });
+
+        // ==========================================
+        // 6. CAROUSEL NAVIGATION & SWIPE/DRAG PHYSICS
+        // ==========================================
+        let activeIndex = 0;
+        let currentCarouselAngle = 0;
+        let targetCarouselAngle = 0;
+        const stepAngle = (Math.PI * 2) / CATALOG.length;
+
+        function buildCarouselDots() {
+            const container = document.getElementById('carousel-dots');
+            container.innerHTML = CATALOG.map((p, i) => `
+                <button onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"
+                        class="carousel-dot h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-8 bg-[#d91e36]' : 'w-2 bg-white/30 hover:bg-white/60'}">
+                </button>
+            `).join('');
+        }
+
+        function updateActiveProductUI() {
+            const prod = CATALOG[activeIndex];
+            document.getElementById('active-sku').textContent = prod.sku;
+            document.getElementById('active-badge').textContent = lang === 'ar' ? prod.badgeAr : prod.badgeEn;
+            document.getElementById('active-title').textContent = lang === 'ar' ? prod.nameAr : prod.nameEn;
+            document.getElementById('active-desc').textContent = lang === 'ar' ? prod.descAr : prod.descEn;
+            document.getElementById('active-price').textContent = prod.price;
+
+            // Update floor glow & rim light color to match active piece
+            floorGlowMat.color.setHex(prod.rimColor);
+            crimsonSpot.color.setHex(prod.rimColor);
+
+            document.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+                if (i === activeIndex) {
+                    dot.className = 'carousel-dot h-2 w-8 rounded-full bg-[#d91e36] transition-all duration-300';
+                } else {
+                    dot.className = 'carousel-dot h-2 w-2 rounded-full bg-white/30 hover:bg-white/60 transition-all duration-300';
+                }
+            });
+        }
+
+        function rotateCarousel(dir) {
+            activeIndex = (activeIndex + dir + CATALOG.length) % CATALOG.length;
+            targetCarouselAngle -= dir * stepAngle;
+            updateActiveProductUI();
+        }
+
+        function goToSlide(index) {
+            let diff = index - activeIndex;
+            if (diff > CATALOG.length / 2) diff -= CATALOG.length;
+            if (diff < -CATALOG.length / 2) diff += CATALOG.length;
+            activeIndex = index;
+            targetCarouselAngle -= diff * stepAngle;
+            updateActiveProductUI();
+        }
+
+        function previewIn3D(index) {
+            goToSlide(index);
+            document.getElementById('stage-carousel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function addActiveToBag() {
+            addToBag(CATALOG[activeIndex].id);
+        }
+
+        function orderActiveOnWhatsApp() {
+            orderSingleViaWhatsApp(CATALOG[activeIndex].id);
+        }
+
+        // Touch & Mouse Drag on Carousel Zone
+        const touchZone = document.getElementById('carousel-touch-zone');
+        let dragStartX = 0;
+        let isDragging = false;
+
+        touchZone.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            dragStartX = e.clientX;
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            const deltaX = e.clientX - dragStartX;
+            if (Math.abs(deltaX) > 36) {
+                rotateCarousel(deltaX < 0 ? 1 : -1);
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') rotateCarousel(lang === 'ar' ? -1 : 1);
+            if (e.key === 'ArrowLeft') rotateCarousel(lang === 'ar' ? 1 : -1);
+        });
+
+        // ==========================================
+        // 7. CATALOG GRID RENDERING
+        // ==========================================
+        function renderCatalogGrid() {
+            const grid = document.getElementById('catalog-grid');
+            const d = DICT[lang];
+
+            grid.innerHTML = CATALOG.map((prod, idx) => {
+                const title = lang === 'ar' ? prod.nameAr : prod.nameEn;
+                const badge = lang === 'ar' ? prod.badgeAr : prod.badgeEn;
+                const desc = lang === 'ar' ? prod.descAr : prod.descEn;
+
+                return `
+                    <article class="glass-panel rounded-2xl p-5 flex flex-col justify-between hover:border-white/30 transition group">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white">${prod.sku}</span>
+                                <span class="font-mono-tech text-[10px] uppercase" style="color:${prod.accentHex}">${badge}</span>
+                            </div>
+
+                            <!-- Architectural Metallic Card Preview -->
+                            <div onclick="previewIn3D(${idx})" class="hover-target cursor-pointer relative h-44 rounded-xl bg-gradient-to-b from-white/[0.06] to-black/60 border border-white/10 flex flex-col items-center justify-center overflow-hidden mb-4">
+                                <div class="w-20 h-20 rounded-full border-2 border-white/40 flex items-center justify-center group-hover:scale-110 transition-transform duration-500" style="box-shadow: 0 0 35px ${prod.accentHex}44">
+                                    <div class="w-10 h-10 rotate-45 border border-white/70 bg-gradient-to-br from-white/40 to-transparent"></div>
+                                </div>
+                                <span class="mt-3 font-mono-tech text-[10px] text-white/70 group-hover:text-white">${d.preview3dBtn} 360° ↗</span>
+                            </div>
+
+                            <h3 class="font-display text-lg font-extrabold text-white">${title}</h3>
+                            <p class="text-xs text-white/65 mt-1.5 leading-relaxed">${desc}</p>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-white/10 space-y-2.5">
+                            <div class="flex items-baseline justify-between">
+                                <span class="font-display text-2xl font-black text-white">${prod.price} <span class="text-xs font-mono-tech text-[#5ce1e6]">EGP</span></span>
+                                <button onclick="previewIn3D(${idx})" class="text-[11px] font-mono-tech text-white/60 hover:text-white underline">${d.preview3dBtn}</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="addToBag('${prod.id}')" class="hover-target py-2.5 rounded-xl bg-white text-black hover:bg-[#5ce1e6] text-xs font-bold transition">
+                                    ${d.btnAddBag}
+                                </button>
+                                <button onclick="orderSingleViaWhatsApp('${prod.id}')" class="hover-target py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5b] text-black text-xs font-extrabold transition">
+                                    ${d.navWa} ↗
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 8. SCROLL CHOREOGRAPHY & RENDER LOOP
+        // ==========================================
+        const pointer = { x: 0, y: 0, smoothX: 0, smoothY: 0 };
+        const cursorDot = document.getElementById('cursor-dot');
+
+        window.addEventListener('mousemove', (e) => {
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            if (cursorDot) {
+                cursorDot.style.left = `${e.clientX}px`;
+                cursorDot.style.top = `${e.clientY}px`;
+            }
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                pointer.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+                pointer.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+            }
+        }, { passive: true });
+
+        const clock = new THREE.Clock();
+
+        function animateStudio() {
+            requestAnimationFrame(animateStudio);
+            const t = clock.getElapsedTime();
+
+            pointer.smoothX += (pointer.x - pointer.smoothX) * 0.06;
+            pointer.smoothY += (pointer.y - pointer.smoothY) * 0.06;
+
+            // Scroll Progress across Sections
+            const scrollY = window.scrollY;
+            const vh = window.innerHeight || 1;
+            const scrollRatio = scrollY / vh; // 0 = Hero, 1 = Carousel, 2 = Macro, 3+ = Catalog
+
+            // Hero Prism Animation & Exit on Scroll
+            heroPrismGroup.rotation.y = t * 0.45 + pointer.smoothX * 0.75;
+            heroPrismGroup.rotation.x = Math.sin(t * 0.35) * 0.25 - pointer.smoothY * 0.55;
+            heroRing.rotation.z = t * 0.8;
+            heroPrismGroup.position.y = THREE.MathUtils.lerp(heroPrismGroup.position.y, scrollRatio * 8.5, 0.1);
+
+            // Carousel Stage Entrance & Macro Zoom Choreography
+            let targetCarouselY = -14;
+            let targetCamZ = window.innerWidth < 640 ? 13.2 : 11.2;
+            let targetCamX = 0;
+
+            if (scrollRatio >= 0.45 && scrollRatio < 1.65) {
+                // Carousel Spotlight View
+                targetCarouselY = 0.25;
+                targetCamZ = window.innerWidth < 640 ? 12.6 : 10.6;
+            } else if (scrollRatio >= 1.65 && scrollRatio < 2.8) {
+                // Macro 360° Zoom View (GIKO 00:07-00:09)
+                targetCarouselY = 0.15;
+                targetCamZ = window.innerWidth < 640 ? 8.2 : 6.8;
+                targetCamX = lang === 'ar' ? -0.45 : 0.45;
+            } else if (scrollRatio >= 2.8) {
+                // Park subtly behind Catalog
+                targetCarouselY = 12;
+            }
+
+            carouselGroup.position.y = THREE.MathUtils.lerp(carouselGroup.position.y, targetCarouselY, 0.08);
+            camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, 0.07);
+            camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX + pointer.smoothX * 0.35, 0.07);
+            camera.position.y = THREE.MathUtils.lerp(camera.position.y, 0.2 + pointer.smoothY * 0.25, 0.07);
+            camera.lookAt(0, 0, 0);
+
+            // Smooth Curved 3D Arc Positioning for the 7 Jewelry Models
+            currentCarouselAngle += (targetCarouselAngle - currentCarouselAngle) * 0.09;
+            const arcRadius = window.innerWidth < 640 ? 3.5 : 4.6;
+
+            jewelryMeshes.forEach((mesh, i) => {
+                const theta = currentCarouselAngle + i * stepAngle;
+                const x = Math.sin(theta) * arcRadius;
+                const z = Math.cos(theta) * arcRadius - 1.2;
+                const isFront = i === activeIndex;
+
+                mesh.position.set(
+                    x,
+                    Math.sin(t * 1.6 + i) * 0.12 + (isFront ? 0.18 : -0.15),
+                    z
+                );
+
+                const targetScale = isFront ? (scrollRatio >= 1.65 ? 1.38 : 1.18) : 0.68;
+                mesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
+
+                if (isFront) {
+                    mesh.rotation.y = Math.sin(t * 0.8) * 0.45 + pointer.smoothX * 0.85 + (scrollRatio >= 1.65 ? currentHotspotIndex * 0.7 : 0);
+                } else {
+                    mesh.rotation.y = theta * 0.5;
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Boot Sequence & Loader Progress
+        window.onload = function () {
+            buildCarouselDots();
+            updateActiveProductUI();
+            renderCatalogGrid();
+            renderBagUI();
+
+            let pct = 0;
+            const bar = document.getElementById('loader-bar');
+            const pctText = document.getElementById('loader-percent');
+            const loader = document.getElementById('loader-screen');
+
+            const timer = setInterval(() => {
+                pct += 25;
+                bar.style.width = `${pct}%`;
+                pctText.textContent = `${pct}%`;
+                if (pct >= 100) {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        loader.classList.add('opacity-0', 'pointer-events-none');
+                    }, 220);
+                }
+            }, 90);
+
+            animateStudio();
+        };
+    </script>
+</body>
+</html>
